@@ -397,6 +397,7 @@ function cardMarkup(c,opts){
   const rarity=RARITIES[c.rarity];
   let badge="";
   if(locked){badge="";}
+  else if(opts.isNew && count>1){badge='<span class="card-badge new" style="left:7px;right:auto">NEW</span><span class="card-badge count">x'+count+'</span>';}
   else if(opts.isNew){badge='<span class="card-badge new">NEW</span>';}
   else if(count>1){badge='<span class="card-badge count">x'+count+'</span>';}
   let picture=c.image?'<img class="card-photo" src="'+escapeAttr(c.image)+'" alt="'+escapeAttr(c.name)+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(makePlaceholderNode(this.alt))">':'<div class="card-photo-placeholder"><strong>'+escapeHtml(c.name.split(" ").map(x=>x[0]).slice(0,2).join(""))+'</strong><span>PORTRAIT</span></div>';
