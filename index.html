@@ -290,9 +290,9 @@ const STORAGE_KEY = "animeCardArchive_v1";
 function loadState(){
   try{
     const raw=localStorage.getItem(STORAGE_KEY);
-    if(raw){const p=JSON.parse(raw);return {counts:p.counts||{},newIds:p.newIds||[],readyPacks:p.readyPacks||0,nextPackAt:p.nextPackAt||Date.now()+PERIOD,specialPacks:p.specialPacks||0,rewards:p.rewards||[],history:p.history||[]};}
+    if(raw){const p=JSON.parse(raw);return {counts:p.counts||{},newIds:p.newIds||[],readyPacks:p.starterClaimed?(p.readyPacks||0):Math.max(1,p.readyPacks||0),starterClaimed:true,nextPackAt:p.nextPackAt||Date.now()+PERIOD,specialPacks:p.specialPacks||0,rewards:p.rewards||[],history:p.history||[]};}
   }catch(e){}
-  return {counts:{},newIds:[],readyPacks:0,nextPackAt:Date.now()+PERIOD,specialPacks:0,rewards:[],history:[]};
+  return {counts:{},newIds:[],readyPacks:1,starterClaimed:true,nextPackAt:Date.now()+PERIOD,specialPacks:0,rewards:[],history:[]};
 }
 let state=loadState();
 let activeSeries="all";
@@ -471,16 +471,34 @@ function openReveal(cards,type,processed){
 }
 function closeReveal(){document.getElementById("packModal").classList.remove("open");}
 function openRegular(){
-  if(state.readyPacks<1)return;
-  const cards=makeRegularPack();if(!cards||!cards.length)return;
-  state.readyPacks--;const processed=processPack(cards,"regular");
-  openReveal(cards,"regular",processed);syncTimer();
+  try{
+    syncTimer();
+    if(state.readyPacks<1){showToast("Ton prochain booster arrive dans "+document.getElementById("timer").textContent+".");return;}
+    const cards=makeRegularPack();
+    if(!cards||!cards.length){showToast("Aucune carte disponible dans ce booster.");return;}
+    state.readyPacks--;
+    const processed=processPack(cards,"regular");
+    openReveal(cards,"regular",processed);
+    syncTimer();
+  }catch(error){
+    console.error("Erreur ouverture booster :",error);
+    showToast("Une erreur a empêché l'ouverture. Recharge la page et réessaie.");
+  }
 }
 function openSpecial(){
-  if(state.specialPacks<1)return;
-  const cards=makeUltraPack();if(!cards||!cards.length)return;
-  state.specialPacks--;const processed=processPack(cards,"ultra");
-  openReveal(cards,"ultra",processed);syncTimer();
+  try{
+    syncTimer();
+    if(state.specialPacks<1){showToast("Aucun booster ultra n'est disponible.");return;}
+    const cards=makeUltraPack();
+    if(!cards||!cards.length){showToast("Aucune carte ultra disponible pour le moment.");return;}
+    state.specialPacks--;
+    const processed=processPack(cards,"ultra");
+    openReveal(cards,"ultra",processed);
+    syncTimer();
+  }catch(error){
+    console.error("Erreur ouverture booster ultra :",error);
+    showToast("Une erreur a empêché l'ouverture du booster ultra.");
+  }
 }
 function renderAll(){updateStats();renderBinder();renderHistory();syncTimer();}
 function bindTabs(){
