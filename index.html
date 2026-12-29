@@ -51,6 +51,19 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
 .view-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ghost-btn{border:1px solid #303a54;background:#151b2a;color:#cbd4e8;padding:9px 12px;border-radius:10px;font-size:11px;font-weight:800}
 .ghost-btn:hover{background:#202a40}
+.danger-btn{border:1px solid #8e4454;background:#301923;color:#ffc2cb;padding:9px 12px;border-radius:10px;font-size:11px;font-weight:850}
+.danger-btn:hover{background:#48202e}
+.reveal-slot{min-width:0;min-height:230px}
+.reveal-back{width:100%;height:100%;min-height:230px;border:2px solid #7565b7;border-radius:14px;background:radial-gradient(circle at 50% 28%,#4c4a83 0,#27294c 48%,#111727 100%);color:#f5f2ff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;position:relative;overflow:hidden;box-shadow:0 10px 24px #0005,inset 0 0 28px #a88aff18;transition:transform .18s,border-color .18s,box-shadow .18s}
+.reveal-back:before{content:"";position:absolute;inset:8px;border:1px solid #c9b8ff65;border-radius:8px;pointer-events:none}
+.reveal-back:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #c4b4ff35;transform:rotate(45deg);border-radius:24px;pointer-events:none}
+.reveal-back:hover{transform:translateY(-5px);border-color:#c5a6ff;box-shadow:0 15px 28px #0008,0 0 22px #a88aff33}
+.pack-back-glyph{font-size:42px;text-shadow:0 0 22px #d6c3ff;z-index:1}
+.reveal-back strong{font-size:13px;letter-spacing:.23em;z-index:1}
+.reveal-back small{font-size:9px;letter-spacing:.16em;color:#c1b7df;z-index:1}
+.pack-back-number{position:absolute;bottom:15px;right:17px;font-size:10px;color:#b9abd9;z-index:1}
+.revealed-slot{animation:flipReveal .42s ease both}
+@keyframes flipReveal{from{opacity:.2;transform:rotateY(80deg) scale(.93)}to{opacity:1;transform:rotateY(0) scale(1)}}
 .series-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 19px}
 .series-tab{border:1px solid #303951;background:#141a29;color:#aab5cb;padding:9px 13px;border-radius:10px;font-size:11px;font-weight:850}
 .series-tab.active{border-color:#9b7aff;background:#28213f;color:#f2eaff}
@@ -114,7 +127,7 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
 .toast.show{opacity:1;transform:translateY(0)}
 .api-status{font-size:10px;color:#8190ad;margin-top:7px}
 @media(max-width:850px){.hero-grid{grid-template-columns:1fr}.timer-card{margin:0;max-width:none}.reveal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:560px){.topbar{padding:15px 14px 8px;align-items:flex-start}.shell{padding:10px 14px 45px}.brand-name{font-size:11px}.brand-sub{font-size:9px}.top-stats{gap:5px}.stat-pill{min-width:0;padding:7px 8px}.stat-pill span{font-size:8px}.stat-pill strong{font-size:14px}.hero{padding:22px 18px}.timer{font-size:42px}.tabs{width:100%}.tab{flex:1;padding:10px 7px;font-size:10px}.section-head{align-items:flex-start;flex-direction:column}.series-banner{align-items:flex-start;flex-direction:column}.series-progress{max-width:none;width:100%}.card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card-inner{min-height:220px}.card-photo,.card-photo-placeholder{height:135px}.reveal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.modal{padding:15px}.reveal-grid .card-inner{min-height:207px}.reveal-grid .card-photo,.reveal-grid .card-photo-placeholder{height:125px}.modal-bottom{align-items:flex-start;flex-direction:column}.modal-done{width:100%}}
+@media(max-width:560px){.topbar{padding:15px 14px 8px;align-items:flex-start}.shell{padding:10px 14px 45px}.brand-name{font-size:11px}.brand-sub{font-size:9px}.top-stats{gap:5px}.stat-pill{min-width:0;padding:7px 8px}.stat-pill span{font-size:8px}.stat-pill strong{font-size:14px}.hero{padding:22px 18px}.timer{font-size:42px}.tabs{width:100%}.tab{flex:1;padding:10px 7px;font-size:10px}.section-head{align-items:flex-start;flex-direction:column}.series-banner{align-items:flex-start;flex-direction:column}.series-progress{max-width:none;width:100%}.card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card-inner{min-height:220px}.card-photo,.card-photo-placeholder{height:135px}.reveal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.modal{padding:15px}.reveal-grid .card-inner{min-height:207px}.reveal-grid .card-photo,.reveal-grid .card-photo-placeholder{height:125px}.reveal-back{min-height:207px}.modal-bottom{align-items:flex-start;flex-direction:column}.modal-done{width:100%}}
 </style>
 </head>
 <body>
@@ -131,7 +144,7 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
       <div>
         <div class="eyebrow">Ta collection commence ici</div>
         <h1>Le prochain personnage<br>est peut-être légendaire.</h1>
-        <p>Un booster de 10 cartes toutes les 30 secondes. Chaque carte est au moins aussi rare que la précédente. Collectionne les personnages des cinq univers et complète leurs classeurs.</p>
+        <p>Un booster de 10 cartes toutes les 30 secondes, jusqu’à 10 boosters en réserve. Chaque carte est au moins aussi rare que la précédente. Collectionne les personnages des cinq univers et complète leurs classeurs.</p>
         <div class="progress-wrap">
           <div class="progress-label"><span>Collection globale</span><strong id="heroProgressText">0 / 55 personnages</strong></div>
           <div class="progress"><i id="heroProgressBar"></i></div>
@@ -143,7 +156,7 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
         <div class="timer-caption" id="timerCaption">Le prochain booster arrive bientôt</div>
         <button class="pack-btn" id="openRegular" disabled>OUVRIR UN BOOSTER</button>
         <button class="special-btn" id="openSpecial" hidden>✧ OUVRIR LE BOOSTER ULTRA ✧</button>
-        <div class="reward-note" id="rewardNote">10 cartes • rareté croissante • doublons possibles</div>
+        <div class="reward-note" id="rewardNote">10 cartes par booster • stock maximum : 10 boosters</div>
         <div class="api-status" id="apiStatus">Préparation des portraits des personnages…</div>
       </div>
     </div>
@@ -158,11 +171,11 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
   <section class="view active" id="view-binder">
     <div class="section-head">
       <div><h2>Mon classeur</h2><p>Les cartes sont rangées par animé, puis par rareté croissante.</p></div>
-      <div class="view-actions"><button class="ghost-btn" id="markSeen">Marquer les NEW comme vus</button></div>
+      <div class="view-actions"><button class="ghost-btn" id="markSeen">Marquer les NEW comme vus</button><button class="danger-btn" id="resetBinder">↺ Réinitialiser mon classeur</button></div>
     </div>
     <div class="series-tabs" id="seriesTabs"></div>
     <div class="series-banner">
-      <div><div class="series-title" id="seriesTitle">Tous les animés</div><div class="series-meta" id="seriesMeta">55 personnages à découvrir</div></div>
+      <div><div class="series-title" id="seriesTitle">Tous les animés</div><div class="series-meta" id="seriesMeta">251 personnages à découvrir</div></div>
       <div class="series-progress"><i id="seriesProgressBar"></i></div>
     </div>
     <div id="binderContent"></div>
@@ -182,10 +195,10 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
 
   <section class="view" id="view-rules">
     <div class="section-head"><div><h2>Comment jouer</h2><p>Les règles de ta collection Anime Cards.</p></div></div>
-    <div class="series-banner"><div><div class="series-title">⏱️ Un booster toutes les 30 secondes</div><div class="series-meta">Le temps continue de s'écouler même lorsque tu fermes la page. Les boosters gagnés sont conservés.</div></div></div>
+    <div class="series-banner"><div><div class="series-title">⏱️ Un booster toutes les 30 secondes</div><div class="series-meta">Le temps continue de s'écouler même lorsque tu fermes la page. Tu peux conserver au maximum 10 boosters en tout.</div></div></div>
     <div class="series-banner"><div><div class="series-title">📈 Des cartes de plus en plus rares</div><div class="series-meta">Dans un même booster, une carte ne peut jamais être moins rare que la carte précédente.</div></div></div>
     <div class="series-banner"><div><div class="series-title">🎨 Cinq niveaux de rareté</div><div class="series-meta">Commun (gris) → Peu commun (bleu) → Épique (violet) → Légendaire (jaune) → Ultra légendaire (noir aux reflets arc-en-ciel).</div></div></div>
-    <div class="series-banner"><div><div class="series-title">🏆 Complète un animé</div><div class="series-meta">Quand tu possèdes les 11 personnages d'un univers, tu gagnes un booster spécial composé uniquement de cartes ultra légendaires. Les boosters normaux ne donnent ensuite plus de cartes de cet univers.</div></div></div>
+    <div class="series-banner"><div><div class="series-title">🏆 Complète un animé</div><div class="series-meta">Quand tu possèdes les tous les personnages d'un univers, tu gagnes un booster spécial composé uniquement de cartes ultra légendaires. Les boosters normaux ne donnent ensuite plus de cartes de cet univers.</div></div></div>
     <div class="series-banner"><div><div class="series-title">🔁 Les doublons sont gardés</div><div class="series-meta">Chaque exemplaire est comptabilisé. Un badge x2, x3, x4… apparaît sur la carte.</div></div></div>
   </section>
 
@@ -637,7 +650,7 @@ function renderSeriesTabs(){
   const allBtn='<button class="series-tab '+(activeSeries==="all"?"active":"")+'" data-series="all">Tous les animés <small>'+countOwned()+'/'+TOTAL+'</small></button>';
   root.innerHTML=allBtn+SERIES.map(function(s){
     const n=s.characters.filter(c=>(state.counts[s.id+"-"+c[0]]||0)>0).length;
-    return '<button class="series-tab '+(activeSeries===s.id?"active":"")+'" data-series="'+s.id+'">'+s.name+' <small>'+n+'/11</small>'+(isComplete(s.id)?" ✓":"")+'</button>';
+    return '<button class="series-tab '+(activeSeries===s.id?"active":"")+'" data-series="'+s.id+'">'+s.name+' <small>'+n+'/'+s.characters.length+'</small>'+(isComplete(s.id)?" ✓":"")+'</button>';
   }).join("");
   root.querySelectorAll("[data-series]").forEach(b=>b.addEventListener("click",function(){activeSeries=this.dataset.series;renderBinder();}));
 }
@@ -839,6 +852,16 @@ document.getElementById("modalX").addEventListener("click",closeReveal);
 document.getElementById("modalDone").addEventListener("click",closeReveal);
 document.getElementById("packModal").addEventListener("click",function(e){if(e.target===this)closeReveal();});
 document.getElementById("markSeen").addEventListener("click",function(){state.newIds=[];save();renderBinder();showToast("Les nouveautés ont été marquées comme vues.");});
+document.getElementById("resetBinder").addEventListener("click",function(){
+  if(!window.confirm("Réinitialiser ton classeur ? Toutes les cartes et les doublons seront effacés. Tes boosters disponibles seront conservés."))return;
+  state.counts={};
+  state.newIds=[];
+  state.rewards=[];
+  state.history=[];
+  save();
+  renderAll();
+  showToast("Ton classeur a été réinitialisé. Tes boosters sont conservés.");
+});
 bindTabs();
 renderAll();
 setInterval(syncTimer,1000);
