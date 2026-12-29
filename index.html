@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090b14">
+<title>Anime Cards — Collection</title>
+<style>
+:root{--bg:#090b14;--panel:#111522;--panel2:#171d2d;--line:#283149;--muted:#9aa5bd;--text:#f4f6ff;--gold:#f2c866;--common:#9aa0aa;--uncommon:#3297ed;--epic:#a66bfa;--legendary:#ffd34e;--ultra:#0a0a0d}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -18%,#26335b 0,transparent 46%),radial-gradient(circle at 5% 34%,#141c35 0,transparent 28%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer}
+button:disabled{opacity:.42;cursor:not-allowed}
+.topbar{max-width:1450px;margin:auto;padding:20px 28px 10px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:13px}
+.brand-mark{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#8c5cff,#28b8dd);box-shadow:0 7px 28px #5d62ff45;font-size:23px}
+.brand-name{font-weight:950;letter-spacing:.13em;font-size:14px}
+.brand-sub{color:var(--muted);font-size:11px;letter-spacing:.13em;margin-top:3px}
+.top-stats{display:flex;align-items:center;gap:10px}
+.stat-pill{background:#121829c9;border:1px solid #29334c;border-radius:13px;padding:9px 13px;min-width:110px}
+.stat-pill span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.1em}
+.stat-pill strong{display:block;font-size:17px;margin-top:2px}
+.shell{max-width:1450px;margin:auto;padding:15px 28px 60px}
+.hero{position:relative;overflow:hidden;border:1px solid #333b58;border-radius:25px;padding:29px 32px;background:linear-gradient(110deg,#161b30f5 0%,#1d2240ed 48%,#15182bf2 100%);box-shadow:0 22px 65px #0005}
+.hero:after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;right:-75px;top:-240px;background:radial-gradient(circle,#9d75ff35,transparent 68%);pointer-events:none}
+.hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:center;position:relative;z-index:1}
+.eyebrow{font-size:11px;color:#b9a2ff;font-weight:850;letter-spacing:.2em;text-transform:uppercase}
+h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spacing:-.04em}
+.hero p{color:#b4bdd2;max-width:620px;line-height:1.6;margin:0;font-size:14px}
+.progress-wrap{margin-top:22px;max-width:500px}
+.progress-label{display:flex;justify-content:space-between;font-size:11px;color:#b6bfd3;margin-bottom:8px}
+.progress{height:8px;border-radius:99px;background:#30374e;overflow:hidden}
+.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8e67ff,#34c6e7);border-radius:99px;transition:width .4s}
+.timer-card{border:1px solid #424769;border-radius:20px;background:#0d1222c9;padding:20px;max-width:370px;margin-left:auto;width:100%;position:relative}
+.timer-head{display:flex;justify-content:space-between;align-items:center;color:#b9c3d8;font-size:11px;text-transform:uppercase;letter-spacing:.1em}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#56e4a5;display:inline-block;margin-right:7px;box-shadow:0 0 13px #56e4a5}
+.timer{font-size:50px;font-weight:950;letter-spacing:.06em;text-align:center;margin:10px 0 3px;font-variant-numeric:tabular-nums}
+.timer-caption{text-align:center;color:#aab4ca;font-size:12px}
+.pack-btn{width:100%;border:0;border-radius:13px;padding:14px 18px;margin-top:17px;font-weight:900;color:#111426;background:linear-gradient(110deg,#f6d16e,#f39d54);box-shadow:0 8px 26px #e6ad4d30;transition:transform .18s,filter .18s}
+.pack-btn:not(:disabled):hover{transform:translateY(-2px);filter:brightness(1.08)}
+.special-btn{width:100%;margin-top:9px;padding:11px;border-radius:12px;border:1px solid #a68aff;background:#30235a;color:#e3d8ff;font-weight:850}
+.special-btn:not(:disabled):hover{background:#453276}
+.reward-note{font-size:11px;color:#a9b5cf;text-align:center;margin-top:11px;min-height:16px}
+.tabs{display:flex;gap:8px;margin:24px 0 18px;padding:5px;border-radius:15px;background:#101625;border:1px solid #252e45;width:max-content;max-width:100%}
+.tab{border:0;border-radius:10px;background:transparent;color:#9da9c0;padding:11px 18px;font-size:12px;font-weight:850;letter-spacing:.07em}
+.tab.active{background:#29314a;color:white;box-shadow:inset 0 0 0 1px #3a4564}
+.view{display:none}.view.active{display:block}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:20px 0 14px}
+.section-head h2{margin:0;font-size:20px;letter-spacing:-.02em}
+.section-head p{margin:5px 0 0;color:var(--muted);font-size:12px}
+.view-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ghost-btn{border:1px solid #303a54;background:#151b2a;color:#cbd4e8;padding:9px 12px;border-radius:10px;font-size:11px;font-weight:800}
+.ghost-btn:hover{background:#202a40}
+.series-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 19px}
+.series-tab{border:1px solid #303951;background:#141a29;color:#aab5cb;padding:9px 13px;border-radius:10px;font-size:11px;font-weight:850}
+.series-tab.active{border-color:#9b7aff;background:#28213f;color:#f2eaff}
+.series-tab small{opacity:.65;margin-left:6px}
+.series-banner{border:1px solid #29344e;background:linear-gradient(100deg,#151b2b,#141a2a);border-radius:15px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:16px}
+.series-title{font-weight:900}.series-meta{color:var(--muted);font-size:11px;margin-top:3px}
+.series-progress{width:150px;max-width:25%;height:7px;background:#30374a;border-radius:99px;overflow:hidden;flex-shrink:0}
+.series-progress i{height:100%;display:block;background:linear-gradient(90deg,#8d65ff,#37c5dc)}
+.rarity-group{margin:20px 0 27px}
+.rarity-heading{display:flex;align-items:center;gap:9px;margin:0 0 12px;color:#d9e0ef;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+.rarity-heading:after{content:"";height:1px;background:#283149;flex:1}
+.rarity-dot{width:9px;height:9px;border-radius:3px;background:var(--rarity)}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px}
+.anime-card{--rarity:var(--common);position:relative;min-width:0;border-radius:14px;padding:3px;background:var(--rarity);box-shadow:0 8px 22px #0003;transition:transform .18s,box-shadow .18s;isolation:isolate}
+.anime-card:hover{transform:translateY(-5px) scale(1.02);box-shadow:0 14px 30px #0007}
+.anime-card.r-common{--rarity:var(--common)}.anime-card.r-uncommon{--rarity:var(--uncommon)}.anime-card.r-epic{--rarity:var(--epic)}.anime-card.r-legendary{--rarity:var(--legendary)}
+.anime-card.r-ultra{padding:3px;background:conic-gradient(from var(--spin,0deg),#ff4a6d,#ffc64d,#68ef9c,#47cafa,#a66cff,#ff4a6d);animation:rainbow 5s linear infinite;box-shadow:0 0 15px #8f68ff55,0 8px 25px #0007}
+@keyframes rainbow{to{filter:hue-rotate(360deg)}}
+.card-inner{height:100%;border-radius:11px;overflow:hidden;position:relative;background:linear-gradient(160deg,#232a3d,#111625);padding:8px;min-height:225px;display:flex;flex-direction:column}
+.card-name{font-size:12px;line-height:1.2;text-align:center;font-weight:900;min-height:29px;display:grid;place-items:center;padding:1px 3px 6px}
+.card-photo{width:100%;height:145px;border-radius:7px;object-fit:cover;object-position:center 25%;background:linear-gradient(145deg,#303a55,#161b2c);display:block}
+.card-photo-placeholder{height:145px;border-radius:7px;background:radial-gradient(circle at 50% 20%,#65739b,#242d45 55%,#151b2a);display:flex;align-items:center;justify-content:center;flex-direction:column;color:#d8e1ff}
+.card-photo-placeholder strong{font-size:35px;font-weight:950}.card-photo-placeholder span{font-size:9px;letter-spacing:.12em;color:#aab8d5}
+.card-footer{margin-top:auto;padding-top:7px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.card-rarity{font-size:9px;font-weight:900;letter-spacing:.11em;text-transform:uppercase;color:var(--rarity)}
+.r-ultra .card-rarity{background:linear-gradient(90deg,#ff7189,#ffdb70,#76f3ad,#7bcfff,#c69cff);background-clip:text;color:transparent}
+.card-universe{font-size:9px;color:#a6b0c7;letter-spacing:.07em;text-transform:uppercase}
+.card-badge{position:absolute;z-index:3;top:7px;right:7px;border-radius:6px;padding:4px 5px;font-size:9px;font-weight:1000;letter-spacing:.05em;background:#f5d365;color:#17131a;box-shadow:0 2px 6px #0006}
+.card-badge.count{background:#111827;color:white;border:1px solid #ffffff55;font-size:10px}
+.card-badge.new{background:#2ef0ae;color:#07251d;right:7px}
+.card-locked{background:#151b29;border:1px dashed #46516d;box-shadow:none;opacity:.73}
+.card-locked:hover{transform:none;box-shadow:none}
+.card-locked .card-inner{background:repeating-linear-gradient(135deg,#171e2e,#171e2e 8px,#1c2436 8px,#1c2436 16px);align-items:center;justify-content:center}
+.lock-symbol{font-size:35px;color:#65728e}.locked-name{font-size:11px;color:#818da8;margin-top:8px;font-weight:800;text-align:center}
+.locked-meta{font-size:9px;color:#596781;margin-top:5px}
+.collection-empty{color:#8f9ab1;font-size:12px;background:#131a29;border:1px dashed #39445d;border-radius:13px;padding:20px;text-align:center}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px;color:#aeb8cd;font-size:10px}
+.legend i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.history{display:grid;gap:8px}
+.history-item{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;background:#121827;border:1px solid #28334b;border-radius:11px;color:#c3cce0;font-size:12px}
+.history-item small{color:#8592ac}
+.empty-history{color:#909bb2;padding:22px;border:1px dashed #36415a;border-radius:14px;text-align:center;font-size:12px}
+.footer-note{color:#66728b;text-align:center;font-size:10px;margin-top:35px}
+.modal-backdrop{display:none;position:fixed;inset:0;z-index:20;background:#050711eF;backdrop-filter:blur(10px);padding:22px;overflow:auto;align-items:center;justify-content:center}
+.modal-backdrop.open{display:flex}
+.modal{max-width:1100px;width:100%;border:1px solid #4a426a;background:radial-gradient(ellipse at 50% 0%,#332753,#121728 60%);border-radius:22px;padding:23px;box-shadow:0 25px 100px #000b}
+.modal-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.modal-top h2{margin:0;font-size:21px}
+.modal-top p{margin:5px 0 0;color:#aeb8ce;font-size:11px}
+.modal-close{border:1px solid #414a63;background:#1a2132;color:#fff;border-radius:10px;width:37px;height:37px;font-size:19px}
+.pack-summary{margin:14px 0 18px;padding:10px 12px;border-radius:11px;background:#ffffff0b;border:1px solid #ffffff16;color:#b8c2d7;font-size:11px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.reveal-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.reveal-grid .anime-card{animation:appear .38s both;animation-delay:calc(var(--i)*55ms)}
+@keyframes appear{from{opacity:0;transform:translateY(17px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+.reveal-grid .card-inner{min-height:230px}.reveal-grid .card-photo,.reveal-grid .card-photo-placeholder{height:145px}
+.modal-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
+.modal-bottom p{color:#9eabc4;font-size:11px;margin:0}
+.modal-done{border:0;border-radius:11px;background:linear-gradient(110deg,#9d7aff,#54c8e7);color:#101321;padding:12px 19px;font-weight:950}
+.toast{position:fixed;right:20px;bottom:20px;z-index:40;background:#18253a;border:1px solid #4f6d8d;color:#eef6ff;padding:13px 16px;border-radius:12px;box-shadow:0 10px 35px #0008;font-size:12px;max-width:320px;opacity:0;transform:translateY(12px);transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+.api-status{font-size:10px;color:#8190ad;margin-top:7px}
+@media(max-width:850px){.hero-grid{grid-template-columns:1fr}.timer-card{margin:0;max-width:none}.reveal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.topbar{padding:15px 14px 8px;align-items:flex-start}.shell{padding:10px 14px 45px}.brand-name{font-size:11px}.brand-sub{font-size:9px}.top-stats{gap:5px}.stat-pill{min-width:0;padding:7px 8px}.stat-pill span{font-size:8px}.stat-pill strong{font-size:14px}.hero{padding:22px 18px}.timer{font-size:42px}.tabs{width:100%}.tab{flex:1;padding:10px 7px;font-size:10px}.section-head{align-items:flex-start;flex-direction:column}.series-banner{align-items:flex-start;flex-direction:column}.series-progress{max-width:none;width:100%}.card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card-inner{min-height:220px}.card-photo,.card-photo-placeholder{height:135px}.reveal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.modal{padding:15px}.reveal-grid .card-inner{min-height:207px}.reveal-grid .card-photo,.reveal-grid .card-photo-placeholder{height:125px}.modal-bottom{align-items:flex-start;flex-direction:column}.modal-done{width:100%}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brand-mark">✦</div><div><div class="brand-name">ANIME CARD ARCHIVE</div><div class="brand-sub">COLLECTION • BOOSTERS • RARETÉS</div></div></div>
+  <div class="top-stats">
+    <div class="stat-pill"><span>Personnages débloqués</span><strong id="topProgress">0 / 55</strong></div>
+    <div class="stat-pill"><span>Cartes possédées</span><strong id="topCards">0</strong></div>
+  </div>
+</header>
+<main class="shell">
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">Ta collection commence ici</div>
+        <h1>Le prochain personnage<br>est peut-être légendaire.</h1>
+        <p>Un booster de 10 cartes toutes les 30 secondes. Chaque carte est au moins aussi rare que la précédente. Collectionne les personnages des cinq univers et complète leurs classeurs.</p>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>Collection globale</span><strong id="heroProgressText">0 / 55 personnages</strong></div>
+          <div class="progress"><i id="heroProgressBar"></i></div>
+        </div>
+      </div>
+      <div class="timer-card">
+        <div class="timer-head"><span><i class="live-dot"></i>Prochain booster</span><span id="readyLabel">0 disponible</span></div>
+        <div class="timer" id="timer">00:30</div>
+        <div class="timer-caption" id="timerCaption">Le prochain booster arrive bientôt</div>
+        <button class="pack-btn" id="openRegular" disabled>OUVRIR UN BOOSTER</button>
+        <button class="special-btn" id="openSpecial" hidden>✧ OUVRIR LE BOOSTER ULTRA ✧</button>
+        <div class="reward-note" id="rewardNote">10 cartes • rareté croissante • doublons possibles</div>
+        <div class="api-status" id="apiStatus">Préparation des portraits des personnages…</div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="tabs" aria-label="Navigation du jeu">
+    <button class="tab active" data-view="binder">📚 CLASSEUR</button>
+    <button class="tab" data-view="history">✦ HISTORIQUE</button>
+    <button class="tab" data-view="rules">ⓘ RÈGLES</button>
+  </nav>
+
+  <section class="view active" id="view-binder">
+    <div class="section-head">
+      <div><h2>Mon classeur</h2><p>Les cartes sont rangées par animé, puis par rareté croissante.</p></div>
+      <div class="view-actions"><button class="ghost-btn" id="markSeen">Marquer les NEW comme vus</button></div>
+    </div>
+    <div class="series-tabs" id="seriesTabs"></div>
+    <div class="series-banner">
+      <div><div class="series-title" id="seriesTitle">Tous les animés</div><div class="series-meta" id="seriesMeta">55 personnages à découvrir</div></div>
+      <div class="series-progress"><i id="seriesProgressBar"></i></div>
+    </div>
+    <div id="binderContent"></div>
+    <div class="legend">
+      <span><i style="--c:var(--common)"></i>Commun</span>
+      <span><i style="--c:var(--uncommon)"></i>Peu commun</span>
+      <span><i style="--c:var(--epic)"></i>Épique</span>
+      <span><i style="--c:var(--legendary)"></i>Légendaire</span>
+      <span><i style="--c:#b88cff"></i>Ultra légendaire</span>
+    </div>
+  </section>
+
+  <section class="view" id="view-history">
+    <div class="section-head"><div><h2>Historique des boosters</h2><p>Retrouve les dernières ouvertures et les univers complétés.</p></div></div>
+    <div class="history" id="historyList"><div class="empty-history">Tu n'as pas encore ouvert de booster.</div></div>
+  </section>
+
+  <section class="view" id="view-rules">
+    <div class="section-head"><div><h2>Comment jouer</h2><p>Les règles de ta collection Anime Cards.</p></div></div>
+    <div class="series-banner"><div><div class="series-title">⏱️ Un booster toutes les 30 secondes</div><div class="series-meta">Le temps continue de s'écouler même lorsque tu fermes la page. Les boosters gagnés sont conservés.</div></div></div>
+    <div class="series-banner"><div><div class="series-title">📈 Des cartes de plus en plus rares</div><div class="series-meta">Dans un même booster, une carte ne peut jamais être moins rare que la carte précédente.</div></div></div>
+    <div class="series-banner"><div><div class="series-title">🎨 Cinq niveaux de rareté</div><div class="series-meta">Commun (gris) → Peu commun (bleu) → Épique (violet) → Légendaire (jaune) → Ultra légendaire (noir aux reflets arc-en-ciel).</div></div></div>
+    <div class="series-banner"><div><div class="series-title">🏆 Complète un animé</div><div class="series-meta">Quand tu possèdes les 11 personnages d'un univers, tu gagnes un booster spécial composé uniquement de cartes ultra légendaires. Les boosters normaux ne donnent ensuite plus de cartes de cet univers.</div></div></div>
+    <div class="series-banner"><div><div class="series-title">🔁 Les doublons sont gardés</div><div class="series-meta">Chaque exemplaire est comptabilisé. Un badge x2, x3, x4… apparaît sur la carte.</div></div></div>
+  </section>
+
+  <div class="footer-note">Les portraits proviennent du catalogue public Tenrai / MyAnimeList. La progression est sauvegardée sur cet appareil.</div>
+</main>
+
+<div class="modal-backdrop" id="packModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-top">
+      <div><h2 id="modalTitle">Booster ouvert !</h2><p id="modalSubtitle">Voici les 10 personnages obtenus.</p></div>
+      <button class="modal-close" id="modalX" aria-label="Fermer">×</button>
+    </div>
+    <div class="pack-summary" id="packSummary"></div>
+    <div class="reveal-grid" id="revealGrid"></div>
+    <div class="modal-bottom"><p id="completionMessage">Tes nouvelles cartes ont été ajoutées à ton classeur.</p><button class="modal-done" id="modalDone">CONTINUER</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+const PERIOD = 30000;
+const RARITIES = [
+  {id:0,key:"common",name:"Commun",color:"#9aa0aa"},
+  {id:1,key:"uncommon",name:"Peu commun",color:"#3297ed"},
+  {id:2,key:"epic",name:"Épique",color:"#a66bfa"},
+  {id:3,key:"legendary",name:"Légendaire",color:"#ffd34e"},
+  {id:4,key:"ultra",name:"Ultra légendaire",color:"#0a0a0d"}
+];
+const SERIES = [
+ {id:"haikyuu",name:"Haikyuu!!",mal:20583,short:"HAIKYUU",characters:[
+  ["hinata","Shoyo Hinata",4,["Hinata Shoyo","Shouyou Hinata"]],
+  ["kageyama","Tobio Kageyama",3,["Kageyama Tobio"]],
+  ["oikawa","Toru Oikawa",2,["Oikawa Tooru","Tooru Oikawa"]],
+  ["kenma","Kenma Kozume",2,["Kozume Kenma"]],
+  ["nishinoya","Yu Nishinoya",1,["Nishinoya Yuu","Yuu Nishinoya"]],
+  ["tsukishima","Kei Tsukishima",1,["Tsukishima Kei"]],
+  ["kuroo","Tetsuro Kuroo",1,["Kuroo Tetsurou","Tetsurou Kuroo"]],
+  ["ushijima","Wakatoshi Ushijima",2,["Ushijima Wakatoshi"]],
+  ["sugawara","Koshi Sugawara",0,["Sugawara Koushi","Koushi Sugawara"]],
+  ["daichi","Daichi Sawamura",0,["Sawamura Daichi"]],
+  ["asahi","Asahi Azumane",0,["Azumane Asahi"]]
+ ]},
+ {id:"bluelock",name:"Blue Lock",mal:49596,short:"BLUE LOCK",characters:[
+  ["isagi","Yoichi Isagi",3,["Isagi Yoichi"]],
+  ["bachira","Meguru Bachira",2,["Bachira Meguru"]],
+  ["kunigami","Rensuke Kunigami",1,["Kunigami Rensuke"]],
+  ["chigiri","Hyoma Chigiri",2,["Chigiri Hyouma","Hyouma Chigiri"]],
+  ["nagi","Seishiro Nagi",3,["Nagi Seishirou","Seishirou Nagi"]],
+  ["reo","Reo Mikage",1,["Mikage Reo"]],
+  ["rin","Rin Itoshi",4,["Itoshi Rin"]],
+  ["barou","Shoei Barou",2,["Barou Shouei","Shouei Barou"]],
+  ["aryu","Jyubei Aryu",1,["Aryu Juubei","Juubei Aryu"]],
+  ["sae","Sae Itoshi",2,["Itoshi Sae"]],
+  ["igarashi","Gurimu Igarashi",0,["Igarashi Gurimu"]]
+ ]},
+ {id:"dragonball",name:"Dragon Ball",mal:813,short:"DRAGON BALL",characters:[
+  ["goku","Son Goku",4,["Goku","Son Gokuu"]],
+  ["vegeta","Vegeta",3,["Vegeta"]],
+  ["gohan","Son Gohan",3,["Gohan","Son Gohan"]],
+  ["piccolo","Piccolo",2,["Piccolo"]],
+  ["trunks","Trunks",2,["Trunks"]],
+  ["frieza","Freezer",3,["Frieza","Freezer"]],
+  ["bulma","Bulma",1,["Bulma"]],
+  ["krillin","Krillin",0,["Kuririn","Krillin"]],
+  ["cell","Cell",2,["Cell"]],
+  ["buu","Majin Buu",1,["Majin Boo","Majin Buu"]],
+  ["yamcha","Yamcha",0,["Yamcha"]]
+ ]},
+ {id:"tokyo",name:"Tokyo Revengers",mal:42249,short:"TOKYO REVENGERS",characters:[
+  ["mikey","Manjiro Sano",4,["Sano Manjirou","Manjiro Sano","Mikey"]],
+  ["draken","Ken Ryuguji",3,["Ryuuguuji Ken","Ryuguji Ken","Draken"]],
+  ["takemichi","Takemichi Hanagaki",3,["Hanagaki Takemichi"]],
+  ["chifuyu","Chifuyu Matsuno",2,["Matsuno Chifuyu"]],
+  ["baji","Keisuke Baji",2,["Baji Keisuke"]],
+  ["kisaki","Tetta Kisaki",2,["Kisaki Tetta"]],
+  ["mitsuya","Takashi Mitsuya",0,["Mitsuya Takashi"]],
+  ["kazutora","Kazutora Hanemiya",1,["Hanemiya Kazutora"]],
+  ["hakkai","Hakkai Shiba",0,["Shiba Hakkai"]],
+  ["naoto","Naoto Tachibana",0,["Tachibana Naoto"]],
+  ["hanma","Shuji Hanma",1,["Hanma Shuji"]]
+ ]},
+ {id:"naruto",name:"Naruto",mal:20,short:"NARUTO",characters:[
+  ["naruto","Naruto Uzumaki",4,["Uzumaki Naruto"]],
+  ["sasuke","Sasuke Uchiha",3,["Uchiha Sasuke"]],
+  ["kakashi","Kakashi Hatake",3,["Hatake Kakashi"]],
+  ["itachi","Itachi Uchiha",3,["Uchiha Itachi"]],
+  ["madara","Madara Uchiha",2,["Uchiha Madara"]],
+  ["gaara","Gaara",2,["Gaara"]],
+  ["sakura","Sakura Haruno",2,["Haruno Sakura"]],
+  ["shikamaru","Shikamaru Nara",1,["Nara Shikamaru"]],
+  ["hinata","Hinata Hyuga",0,["Hyuga Hinata"]],
+  ["jiraiya","Jiraiya",2,["Jiraiya"]],
+  ["minato","Minato Namikaze",2,["Namikaze Minato"]]
+ ]}
+];
+const ALL = [];
+SERIES.forEach(function(s){s.characters.forEach(function(c){ALL.push({id:s.id+"-"+c[0],name:c[1],rarity:c[2],aliases:c[3]||[],series:s.id,anime:s.name,image:"",malUrl:""});});});
+const TOTAL = ALL.length;
+const STORAGE_KEY = "animeCardArchive_v1";
+function loadState(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);
+    if(raw){const p=JSON.parse(raw);return {counts:p.counts||{},newIds:p.newIds||[],readyPacks:p.readyPacks||0,nextPackAt:p.nextPackAt||Date.now()+PERIOD,specialPacks:p.specialPacks||0,rewards:p.rewards||[],history:p.history||[]};}
+  }catch(e){}
+  return {counts:{},newIds:[],readyPacks:0,nextPackAt:Date.now()+PERIOD,specialPacks:0,rewards:[],history:[]};
+}
+let state=loadState();
+let activeSeries="all";
+let currentPack=[];
+let toastTimer=null;
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){showToast("La sauvegarde locale est indisponible sur ce navigateur.");}}
+function countOwned(){return ALL.filter(c=>(state.counts[c.id]||0)>0).length;}
+function totalCards(){return Object.keys(state.counts).reduce(function(n,id){return n+(state.counts[id]||0);},0);}
+function isComplete(seriesId){const s=SERIES.find(x=>x.id===seriesId);return s.characters.every(c=>(state.counts[seriesId+"-"+c[0]]||0)>0);}
+function completedIds(){return SERIES.filter(s=>isComplete(s.id)).map(s=>s.id);}
+function rarityName(id){return RARITIES[id].name;}
+function normalize(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");}
+function showToast(message){const el=document.getElementById("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),3200);}
+function updateStats(){
+  const owned=countOwned(), cards=totalCards();
+  document.getElementById("topProgress").textContent=owned+" / "+TOTAL;
+  document.getElementById("topCards").textContent=cards;
+  document.getElementById("heroProgressText").textContent=owned+" / "+TOTAL+" personnages";
+  document.getElementById("heroProgressBar").style.width=(owned/TOTAL*100)+"%";
+}
+function syncTimer(){
+  const now=Date.now();
+  if(now>=state.nextPackAt){
+    const gained=Math.floor((now-state.nextPackAt)/PERIOD)+1;
+    state.readyPacks+=gained;
+    state.nextPackAt+=gained*PERIOD;
+    save();
+  }
+  const remaining=Math.max(0,state.nextPackAt-now);
+  const sec=Math.ceil(remaining/1000);
+  document.getElementById("timer").textContent="00:"+String(sec).padStart(2,"0");
+  document.getElementById("readyLabel").textContent=state.readyPacks+" disponible"+(state.readyPacks>1?"s":"");
+  document.getElementById("timerCaption").textContent=state.readyPacks>0?"Ton booster t'attend !":"Le prochain booster arrive bientôt";
+  document.getElementById("openRegular").disabled=state.readyPacks<1;
+  const special=document.getElementById("openSpecial");
+  special.hidden=state.specialPacks<1;
+  special.textContent="✧ OUVRIR LE BOOSTER ULTRA ("+state.specialPacks+") ✧";
+}
+function weightedPick(items,weightFn){
+  let total=0;items.forEach(x=>total+=weightFn(x));
+  let r=Math.random()*total;
+  for(let i=0;i<items.length;i++){r-=weightFn(items[i]);if(r<=0)return items[i];}
+  return items[items.length-1];
+}
+function rarityRoll(minimum,eligible){
+  const weights=[58,23,12,5.5,1.5];
+  const options=RARITIES.filter(r=>r.id>=minimum && eligible.some(c=>c.rarity===r.id));
+  if(!options.length)return eligible.reduce((a,b)=>a.rarity>b.rarity?a:b).rarity;
+  return weightedPick(options,r=>weights[r.id]);
+}
+function eligibleCards(){const done=completedIds();return ALL.filter(c=>!done.includes(c.series));}
+function pickCharacter(rarity,pool){
+  const choices=pool.filter(c=>c.rarity===rarity);
+  if(!choices.length)return null;
+  return weightedPick(choices,c=>(state.counts[c.id]||0)>0?1:3.2);
+}
+function makeRegularPack(){
+  const pool=eligibleCards();
+  if(!pool.length){showToast("Tous les univers sont complétés ! Tu as terminé la collection.");return null;}
+  const cards=[];let min=0;
+  for(let i=0;i<10;i++){
+    const rank=rarityRoll(min,pool);
+    const card=pickCharacter(rank,pool);
+    if(card){cards.push(card);min=card.rarity;}
+  }
+  return cards;
+}
+function makeUltraPack(){
+  const done=completedIds();
+  const pool=ALL.filter(c=>c.rarity===4&&!done.includes(c.series));
+  if(!pool.length){showToast("Il ne reste aucun univers à découvrir.");return null;}
+  const cards=[];
+  for(let i=0;i<10;i++)cards.push(weightedPick(pool,c=>(state.counts[c.id]||0)>0?1:2.4));
+  return cards;
+}
+function processPack(cards,type){
+  const before=completedIds();
+  const revealed=cards.map(function(c){
+    const isNew=!(state.counts[c.id]>0);
+    state.counts[c.id]=(state.counts[c.id]||0)+1;
+    if(isNew && state.newIds.indexOf(c.id)<0)state.newIds.push(c.id);
+    return {card:c,isNew:isNew,count:state.counts[c.id]};
+  });
+  const after=completedIds();
+  const newCompletions=after.filter(id=>before.indexOf(id)<0 && state.rewards.indexOf(id)<0);
+  newCompletions.forEach(function(id){
+    state.rewards.push(id);
+    const remaining=SERIES.filter(s=>after.indexOf(s.id)<0);
+    if(remaining.length>0)state.specialPacks++;
+  });
+  const now=new Date();
+  const summary={type:type,at:now.toLocaleString("fr-FR"),newCount:revealed.filter(x=>x.isNew).length,ultraCount:revealed.filter(x=>x.card.rarity===4).length};
+  state.history.unshift(summary);state.history=state.history.slice(0,30);
+  save();
+  return {revealed:revealed,completed:newCompletions};
+}
+function cardMarkup(c,opts){
+  opts=opts||{};
+  const count=opts.count===undefined?(state.counts[c.id]||0):opts.count;
+  const isNew=opts.isNew!==undefined?opts.isNew:state.newIds.indexOf(c.id)>=0;
+  const locked=!!opts.locked;
+  const rarity=RARITIES[c.rarity];
+  let badge="";
+  if(locked){badge="";}
+  else if(opts.isNew){badge='<span class="card-badge new">NEW</span>';}
+  else if(count>1){badge='<span class="card-badge count">x'+count+'</span>';}
+  let picture=c.image?'<img class="card-photo" src="'+escapeAttr(c.image)+'" alt="'+escapeAttr(c.name)+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(makePlaceholderNode(this.alt))">':'<div class="card-photo-placeholder"><strong>'+escapeHtml(c.name.split(" ").map(x=>x[0]).slice(0,2).join(""))+'</strong><span>PORTRAIT</span></div>';
+  if(locked){return '<div class="anime-card card-locked"><div class="card-inner"><div class="lock-symbol">✦</div><div class="locked-name">Personnage verrouillé</div><div class="locked-meta">'+rarity.name.toUpperCase()+'</div></div></div>';}
+  return '<div class="anime-card r-'+rarity.key+'">'+badge+'<div class="card-inner"><div class="card-name">'+escapeHtml(c.name)+'</div>'+picture+'<div class="card-footer"><div class="card-rarity">'+rarity.name+'</div><div class="card-universe">'+escapeHtml(SERIES.find(s=>s.id===c.series).name)+'</div></div></div></div>';
+}
+function escapeHtml(t){return String(t).replace(/[&<>"']/g,function(m){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m];});}
+function escapeAttr(t){return escapeHtml(t);}
+window.makePlaceholderNode=function(name){const div=document.createElement("div");div.className="card-photo-placeholder";const initials=String(name||"?").split(" ").map(x=>x[0]).slice(0,2).join("");div.innerHTML="<strong>"+escapeHtml(initials)+"</strong><span>PORTRAIT</span>";return div;};
+function renderSeriesTabs(){
+  const root=document.getElementById("seriesTabs");
+  const allBtn='<button class="series-tab '+(activeSeries==="all"?"active":"")+'" data-series="all">Tous les animés <small>'+countOwned()+'/'+TOTAL+'</small></button>';
+  root.innerHTML=allBtn+SERIES.map(function(s){
+    const n=s.characters.filter(c=>(state.counts[s.id+"-"+c[0]]||0)>0).length;
+    return '<button class="series-tab '+(activeSeries===s.id?"active":"")+'" data-series="'+s.id+'">'+s.name+' <small>'+n+'/11</small>'+(isComplete(s.id)?" ✓":"")+'</button>';
+  }).join("");
+  root.querySelectorAll("[data-series]").forEach(b=>b.addEventListener("click",function(){activeSeries=this.dataset.series;renderBinder();}));
+}
+function renderBinder(){
+  renderSeriesTabs();
+  const all=activeSeries==="all";
+  const current=SERIES.find(s=>s.id===activeSeries);
+  const list=all?SERIES: [current];
+  const found=all?countOwned():current.characters.filter(c=>(state.counts[current.id+"-"+c[0]]||0)>0).length;
+  const total=all?TOTAL:current.characters.length;
+  document.getElementById("seriesTitle").textContent=all?"Tous les animés":current.name+(isComplete(current.id)?" • COMPLET":"");
+  document.getElementById("seriesMeta").textContent=found+" / "+total+" personnages débloqués";
+  document.getElementById("seriesProgressBar").style.width=(found/total*100)+"%";
+  const content=document.getElementById("binderContent");
+  content.innerHTML=list.map(function(s){
+    const cards=s.characters.map(function(c){return ALL.find(x=>x.id===s.id+"-"+c[0]);});
+    const sorted=cards.slice().sort((a,b)=>a.rarity-b.rarity || a.name.localeCompare(b.name,"fr"));
+    return '<div class="series-section"><div class="section-head"><div><h2>'+s.name+'</h2><p>'+(isComplete(s.id)?"Univers complété — booster ultra débloqué":"Classement par rareté croissante")+'</p></div><div class="series-meta">'+s.characters.filter(c=>(state.counts[s.id+"-"+c[0]]||0)>0).length+'/11</div></div>'+
+      RARITIES.map(function(r){
+        const group=sorted.filter(c=>c.rarity===r.id);
+        if(!group.length)return "";
+        return '<div class="rarity-group"><h3 class="rarity-heading"><i class="rarity-dot" style="--rarity:'+r.color+'"></i>'+r.name+' <span style="color:#78859e;font-weight:600">('+group.filter(c=>(state.counts[c.id]||0)>0).length+'/'+group.length+')</span></h3>'+
+          '<div class="card-grid">'+group.map(function(c){
+            const n=state.counts[c.id]||0;
+            return n?cardMarkup(c,{count:n,isNew:state.newIds.indexOf(c.id)>=0}):cardMarkup(c,{locked:true});
+          }).join("")+'</div></div>';
+      }).join("")+
+      '</div>';
+  }).join("");
+}
+function renderHistory(){
+  const root=document.getElementById("historyList");
+  if(!state.history.length){root.innerHTML='<div class="empty-history">Tu n\'as pas encore ouvert de booster.</div>';return;}
+  root.innerHTML=state.history.map(function(h){
+    const type=h.type==="ultra"?"Booster ultra légendaire":"Booster classique";
+    return '<div class="history-item"><div><strong>'+type+'</strong><br><small>'+h.at+'</small></div><div style="text-align:right"><strong>'+h.newCount+' nouvelle'+(h.newCount>1?"s":"")+' carte'+(h.newCount>1?"s":"")+'</strong><br><small>'+h.ultraCount+' ultra légendaire'+(h.ultraCount>1?"s":"")+'</small></div></div>';
+  }).join("");
+}
+function openReveal(cards,type,processed){
+  currentPack=processed.revealed;
+  const modal=document.getElementById("packModal");
+  document.getElementById("modalTitle").textContent=type==="ultra"?"Booster ultra légendaire !":"Booster ouvert !";
+  document.getElementById("modalSubtitle").textContent="Tes 10 cartes sont classées de la moins rare à la plus rare.";
+  const newCount=currentPack.filter(x=>x.isNew).length;
+  const ultraCount=currentPack.filter(x=>x.card.rarity===4).length;
+  document.getElementById("packSummary").innerHTML='<span>'+newCount+' nouveau'+(newCount>1?"x":"")+" personnage"+(newCount>1?"s":"")+'</span><span>'+ultraCount+' carte'+(ultraCount>1?"s":"")+' ultra légendaire</span><span>10 cartes obtenues</span>';
+  document.getElementById("revealGrid").innerHTML=currentPack.map(function(x,i){
+    return '<div style="--i:'+i+'">'+cardMarkup(x.card,{count:x.count,isNew:x.isNew})+'</div>';
+  }).join("");
+  const names=processed.completed.map(id=>SERIES.find(s=>s.id===id).name);
+  let msg="Toutes tes cartes ont été ajoutées à ton classeur.";
+  if(names.length)msg="Bravo ! Tu as complété "+names.join(" et ")+" ! "+(state.specialPacks>0?"Un booster ultra t'attend.":"Ta collection est entièrement terminée !");
+  document.getElementById("completionMessage").textContent=msg;
+  modal.classList.add("open");
+  renderAll();
+}
+function closeReveal(){document.getElementById("packModal").classList.remove("open");}
+function openRegular(){
+  if(state.readyPacks<1)return;
+  const cards=makeRegularPack();if(!cards||!cards.length)return;
+  state.readyPacks--;const processed=processPack(cards,"regular");
+  openReveal(cards,"regular",processed);syncTimer();
+}
+function openSpecial(){
+  if(state.specialPacks<1)return;
+  const cards=makeUltraPack();if(!cards||!cards.length)return;
+  state.specialPacks--;const processed=processPack(cards,"ultra");
+  openReveal(cards,"ultra",processed);syncTimer();
+}
+function renderAll(){updateStats();renderBinder();renderHistory();syncTimer();}
+function bindTabs(){
+  document.querySelectorAll(".tab").forEach(function(btn){btn.addEventListener("click",function(){
+    document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===btn));
+    document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="view-"+btn.dataset.view));
+  });});
+}
+function findApiCharacter(list,c){
+  const candidates=list.map(x=>x.character||x);
+  const aliases=[c.name].concat(c.aliases||[]);
+  for(let i=0;i<aliases.length;i++){
+    const target=normalize(aliases[i]);
+    let found=candidates.find(x=>normalize(x.name)===target);
+    if(found)return found;
+    const tokens=String(aliases[i]).split(/\s+/).map(normalize).filter(x=>x.length>2);
+    if(tokens.length>=2){
+      found=candidates.find(x=>{const name=normalize(x.name);return tokens.every(t=>name.indexOf(t)>=0);});
+      if(found)return found;
+    }else if(target.length>3){
+      found=candidates.find(x=>normalize(x.name).indexOf(target)>=0);
+      if(found)return found;
+    }
+  }
+  return null;
+}
+function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+async function loadPortraits(){
+  const status=document.getElementById("apiStatus");
+  try{
+    const cache=JSON.parse(localStorage.getItem("animePortraitCache_v1")||"{}");
+    if(cache.savedAt && Date.now()-cache.savedAt<86400000){
+      ALL.forEach(c=>{if(cache.images&&cache.images[c.id]){c.image=cache.images[c.id].image||"";c.malUrl=cache.images[c.id].url||"";}});
+      const cached=ALL.filter(c=>c.image).length;
+      if(cached>30){status.textContent=cached+" portraits chargés depuis le cache.";renderBinder();}
+    }
+  }catch(e){}
+  let successes=0;
+  for(let i=0;i<SERIES.length;i++){
+    const s=SERIES[i];
+    try{
+      const response=await fetch("https://api.tenrai.org/v1/anime/"+s.mal+"/characters",{headers:{"Accept":"application/json"}});
+      if(!response.ok)throw new Error("HTTP "+response.status);
+      const json=await response.json();
+      const list=json.data||[];
+      s.characters.forEach(function(row){
+        const c=ALL.find(x=>x.id===s.id+"-"+row[0]);
+        if(!c)return;
+        const match=findApiCharacter(list,c);
+        if(match && match.images){
+          c.image=(match.images.webp&&match.images.webp.image_url)||(match.images.jpg&&match.images.jpg.image_url)||(match.images.webp&&match.images.webp.small_image_url)||(match.images.jpg&&match.images.jpg.small_image_url)||"";
+          c.malUrl=match.url||"";
+          if(c.image)successes++;
+        }
+      });
+      status.textContent="Portraits chargés : "+successes+" / "+TOTAL;
+    }catch(e){status.textContent="Catalogue d'images indisponible pour le moment. Les cartes restent jouables.";}
+    await wait(310);
+  }
+  const missing=ALL.filter(c=>!c.image);
+  // Search fallback for any missing portrait, one request at a time to respect the public API limit.
+  for(let i=0;i<missing.length;i++){
+    const c=missing[i];
+    try{
+      const q=encodeURIComponent(c.aliases[0]||c.name);
+      const response=await fetch("https://api.tenrai.org/v1/characters?q="+q+"&has_image=true",{headers:{"Accept":"application/json"}});
+      if(response.ok){
+        const json=await response.json();
+        const match=findApiCharacter(json.data||[],c);
+        if(match&&match.images){
+          c.image=(match.images.webp&&match.images.webp.image_url)||(match.images.jpg&&match.images.jpg.image_url)||"";
+          c.malUrl=match.url||"";
+          if(c.image)successes++;
+        }
+      }
+    }catch(e){}
+    status.textContent="Portraits chargés : "+successes+" / "+TOTAL;
+    await wait(330);
+  }
+  try{
+    const images={};ALL.forEach(c=>{if(c.image)images[c.id]={image:c.image,url:c.malUrl};});
+    localStorage.setItem("animePortraitCache_v1",JSON.stringify({savedAt:Date.now(),images:images}));
+  }catch(e){}
+  status.textContent=successes+" / "+TOTAL+" portraits chargés"+(successes<TOTAL?" • certains portraits n'ont pas été trouvés":" • prêt");
+  renderBinder();
+}
+document.getElementById("openRegular").addEventListener("click",openRegular);
+document.getElementById("openSpecial").addEventListener("click",openSpecial);
+document.getElementById("modalX").addEventListener("click",closeReveal);
+document.getElementById("modalDone").addEventListener("click",closeReveal);
+document.getElementById("packModal").addEventListener("click",function(e){if(e.target===this)closeReveal();});
+document.getElementById("markSeen").addEventListener("click",function(){state.newIds=[];save();renderBinder();showToast("Les nouveautés ont été marquées comme vues.");});
+bindTabs();
+renderAll();
+setInterval(syncTimer,1000);
+loadPortraits();
+})();
+</script>
+</body>
+</html>
