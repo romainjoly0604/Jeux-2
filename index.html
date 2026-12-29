@@ -134,7 +134,7 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
 <header class="topbar">
   <div class="brand"><div class="brand-mark">✦</div><div><div class="brand-name">ANIME CARD ARCHIVE</div><div class="brand-sub">COLLECTION • BOOSTERS • RARETÉS</div></div></div>
   <div class="top-stats">
-    <div class="stat-pill"><span>Personnages débloqués</span><strong id="topProgress">0 / 55</strong></div>
+    <div class="stat-pill"><span>Personnages débloqués</span><strong id="topProgress">0 / 251</strong></div>
     <div class="stat-pill"><span>Cartes possédées</span><strong id="topCards">0</strong></div>
   </div>
 </header>
@@ -146,7 +146,7 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
         <h1>Le prochain personnage<br>est peut-être légendaire.</h1>
         <p>Un booster de 10 cartes toutes les 30 secondes, jusqu’à 10 boosters en réserve. Chaque carte est au moins aussi rare que la précédente. Collectionne les personnages des cinq univers et complète leurs classeurs.</p>
         <div class="progress-wrap">
-          <div class="progress-label"><span>Collection globale</span><strong id="heroProgressText">0 / 55 personnages</strong></div>
+          <div class="progress-label"><span>Collection globale</span><strong id="heroProgressText">0 / 251 personnages</strong></div>
           <div class="progress"><i id="heroProgressBar"></i></div>
         </div>
       </div>
@@ -196,6 +196,7 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
   <section class="view" id="view-rules">
     <div class="section-head"><div><h2>Comment jouer</h2><p>Les règles de ta collection Anime Cards.</p></div></div>
     <div class="series-banner"><div><div class="series-title">⏱️ Un booster toutes les 30 secondes</div><div class="series-meta">Le temps continue de s'écouler même lorsque tu fermes la page. Tu peux conserver au maximum 10 boosters en tout.</div></div></div>
+    <div class="series-banner"><div><div class="series-title">🖱️ Découvre les cartes une par une</div><div class="series-meta">Après l’ouverture, clique sur chaque carte mystère pour la révéler. Elle rejoint ton classeur seulement au moment où tu la découvres.</div></div></div>
     <div class="series-banner"><div><div class="series-title">📈 Des cartes de plus en plus rares</div><div class="series-meta">Dans un même booster, une carte ne peut jamais être moins rare que la carte précédente.</div></div></div>
     <div class="series-banner"><div><div class="series-title">🎨 Cinq niveaux de rareté</div><div class="series-meta">Commun (gris) → Peu commun (bleu) → Épique (violet) → Légendaire (jaune) → Ultra légendaire (noir aux reflets arc-en-ciel).</div></div></div>
     <div class="series-banner"><div><div class="series-title">🏆 Complète un animé</div><div class="series-meta">Quand tu possèdes tous les personnages d'un univers, tu gagnes un booster spécial composé uniquement de cartes ultra légendaires. Les boosters normaux ne donnent ensuite plus de cartes de cet univers.</div></div></div>
@@ -501,8 +502,8 @@ function loadState(){
     const raw=localStorage.getItem(STORAGE_KEY);
     if(raw){
       const p=JSON.parse(raw);
-      let ready=Math.min(10,Math.max(0,Number(p.readyPacks)||0));
-      let special=Math.min(Math.max(0,Number(p.specialPacks)||0),10-ready);
+      let special=Math.min(10,Math.max(0,Number(p.specialPacks)||0));
+      let ready=Math.min(10-special,Math.max(0,Number(p.readyPacks)||0));
       if(!p.starterClaimed && ready===0 && special===0)ready=1;
       special=Math.min(special,10-ready);
       return {counts:p.counts||{},newIds:p.newIds||[],readyPacks:ready,starterClaimed:true,nextPackAt:(ready+special)>=10?0:(p.nextPackAt||Date.now()+PERIOD),specialPacks:special,pendingSpecialPacks:Math.max(0,Number(p.pendingSpecialPacks)||0),rewards:p.rewards||[],history:p.history||[]};
@@ -575,6 +576,7 @@ function syncTimer(){
   const special=document.getElementById("openSpecial");
   special.hidden=state.specialPacks<1;
   special.textContent="✧ OUVRIR LE BOOSTER ULTRA ("+state.specialPacks+") ✧";
+  document.getElementById("rewardNote").textContent=state.pendingSpecialPacks>0?state.pendingSpecialPacks+" booster(s) ultra en attente d'une place dans ton stock.":(full?"Stock maximum atteint : 10 / 10 boosters.":"Stock maximum : 10 boosters.");
 }
 function weightedPick(items,weightFn){
   let total=0;items.forEach(x=>total+=weightFn(x));
