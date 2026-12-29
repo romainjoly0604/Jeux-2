@@ -198,7 +198,7 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
     <div class="series-banner"><div><div class="series-title">⏱️ Un booster toutes les 30 secondes</div><div class="series-meta">Le temps continue de s'écouler même lorsque tu fermes la page. Tu peux conserver au maximum 10 boosters en tout.</div></div></div>
     <div class="series-banner"><div><div class="series-title">📈 Des cartes de plus en plus rares</div><div class="series-meta">Dans un même booster, une carte ne peut jamais être moins rare que la carte précédente.</div></div></div>
     <div class="series-banner"><div><div class="series-title">🎨 Cinq niveaux de rareté</div><div class="series-meta">Commun (gris) → Peu commun (bleu) → Épique (violet) → Légendaire (jaune) → Ultra légendaire (noir aux reflets arc-en-ciel).</div></div></div>
-    <div class="series-banner"><div><div class="series-title">🏆 Complète un animé</div><div class="series-meta">Quand tu possèdes les tous les personnages d'un univers, tu gagnes un booster spécial composé uniquement de cartes ultra légendaires. Les boosters normaux ne donnent ensuite plus de cartes de cet univers.</div></div></div>
+    <div class="series-banner"><div><div class="series-title">🏆 Complète un animé</div><div class="series-meta">Quand tu possèdes tous les personnages d'un univers, tu gagnes un booster spécial composé uniquement de cartes ultra légendaires. Les boosters normaux ne donnent ensuite plus de cartes de cet univers.</div></div></div>
     <div class="series-banner"><div><div class="series-title">🔁 Les doublons sont gardés</div><div class="series-meta">Chaque exemplaire est comptabilisé. Un badge x2, x3, x4… apparaît sur la carte.</div></div></div>
   </section>
 
@@ -533,19 +533,23 @@ function updateStats(){
 }
 function totalBoosterStock(){return state.readyPacks+state.specialPacks;}
 function fillPendingSpecials(){
+  let changed=false;
   while(state.pendingSpecialPacks>0 && totalBoosterStock()<10){
     state.specialPacks++;
     state.pendingSpecialPacks--;
+    changed=true;
   }
+  return changed;
 }
 function syncTimer(){
   const now=Date.now();
-  fillPendingSpecials();
+  let changed=fillPendingSpecials();
   if(totalBoosterStock()>=10){
-    state.nextPackAt=0;
-    state.readyPacks=Math.min(10-state.specialPacks,state.readyPacks);
+    if(state.nextPackAt!==0){state.nextPackAt=0;changed=true;}
+    const capped=Math.min(10-state.specialPacks,state.readyPacks);
+    if(capped!==state.readyPacks){state.readyPacks=capped;changed=true;}
   }else{
-    if(!state.nextPackAt || state.nextPackAt<=0)state.nextPackAt=now+PERIOD;
+    if(!state.nextPackAt || state.nextPackAt<=0){state.nextPackAt=now+PERIOD;changed=true;}
     if(now>=state.nextPackAt){
       const gained=Math.floor((now-state.nextPackAt)/PERIOD)+1;
       const room=10-totalBoosterStock();
@@ -553,9 +557,10 @@ function syncTimer(){
       state.readyPacks+=added;
       if(totalBoosterStock()>=10)state.nextPackAt=0;
       else state.nextPackAt+=gained*PERIOD;
-      save();
+      changed=true;
     }
   }
+  if(changed)save();
   const full=totalBoosterStock()>=10;
   const remaining=full?0:Math.max(0,state.nextPackAt-now);
   const sec=Math.ceil(remaining/1000);
@@ -668,7 +673,7 @@ function renderBinder(){
   content.innerHTML=list.map(function(s){
     const cards=s.characters.map(function(c){return ALL.find(x=>x.id===s.id+"-"+c[0]);});
     const sorted=cards.slice().sort((a,b)=>a.rarity-b.rarity || a.name.localeCompare(b.name,"fr"));
-    return '<div class="series-section"><div class="section-head"><div><h2>'+s.name+'</h2><p>'+(isComplete(s.id)?"Univers complété — booster ultra débloqué":"Classement par rareté croissante")+'</p></div><div class="series-meta">'+s.characters.filter(c=>(state.counts[s.id+"-"+c[0]]||0)>0).length+'/11</div></div>'+
+    return '<div class="series-section"><div class="section-head"><div><h2>'+s.name+'</h2><p>'+(isComplete(s.id)?"Univers complété — booster ultra débloqué":"Classement par rareté croissante")+'</p></div><div class="series-meta">'+s.characters.filter(c=>(state.counts[s.id+"-"+c[0]]||0)>0).length+'/'+s.characters.length+'</div></div>'+
       RARITIES.map(function(r){
         const group=sorted.filter(c=>c.rarity===r.id);
         if(!group.length)return "";
