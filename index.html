@@ -62,6 +62,12 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
 .reveal-back strong{font-size:13px;letter-spacing:.23em;z-index:1}
 .reveal-back small{font-size:9px;letter-spacing:.16em;color:#c1b7df;z-index:1}
 .pack-back-number{position:absolute;bottom:15px;right:17px;font-size:10px;color:#b9abd9;z-index:1}
+.reveal-back:disabled{opacity:.48;cursor:not-allowed;transform:none;filter:saturate(.6)}
+.reveal-back:disabled:hover{transform:none;border-color:#7565b7;box-shadow:0 10px 24px #0005,inset 0 0 28px #a88aff18}
+.empty-card-slot{min-height:230px;border:2px dashed #525d73;border-radius:12px;background:#111827;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#93a1bc;text-align:center;padding:12px}
+.empty-card-slot div{font-size:38px;color:#677692}
+.empty-card-slot strong{font-size:10px;letter-spacing:.13em}
+.empty-card-slot small{font-size:8px;letter-spacing:.08em}
 .revealed-slot{animation:flipReveal .42s ease both}
 @keyframes flipReveal{from{opacity:.2;transform:rotateY(80deg) scale(.93)}to{opacity:1;transform:rotateY(0) scale(1)}}
 .series-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 19px}
@@ -519,6 +525,7 @@ let packCompletionText="";
 let packBeforeCompleted=[];
 let packType="regular";
 let packFinalized=false;
+let packLastRarity=0;
 let toastTimer=null;
 function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){showToast("La sauvegarde locale est indisponible sur ce navigateur.");}}
 function countOwned(){return ALL.filter(c=>(state.counts[c.id]||0)>0).length;}
@@ -712,27 +719,49 @@ function updateRevealProgress(){
   const newCount=currentPack.filter((x,i)=>revealedCardFlags[i]&&x.isNew).length;
   const ultraCount=currentPack.filter((x,i)=>revealedCardFlags[i]&&x.card.rarity===4).length;
   document.getElementById("packSummary").innerHTML='<span>'+done+' / '+total+' cartes découvertes</span><span>'+newCount+' nouveau'+(newCount>1?"x":"")+' personnage'+(newCount>1?"s":"")+'</span><span>'+ultraCount+' ultra légendaire révélé'+(ultraCount>1?"s":"")+'</span>';
-  document.getElementById("modalSubtitle").textContent=done===total?"Toutes les cartes ont été découvertes !":"Clique sur une carte mystère pour la révéler ("+done+"/"+total+").";
+  document.getElementById("modalSubtitle").textContent=done===total?"Toutes les cartes ont été découvertes !":"Clique sur la prochaine carte mystère pour la révéler ("+done+"/"+total+").";
   const doneButton=document.getElementById("modalDone");
   doneButton.disabled=done<total;
   doneButton.textContent=done===total?"RANGER LES CARTES":"DÉCOUVRE LES CARTES ("+done+"/"+total+")";
   document.getElementById("completionMessage").textContent=done===total?packCompletionText:"Chaque clic découvre une carte. Tu peux choisir celle que tu veux révéler ensuite.";
 }
 function revealCardAt(index){
-  if(index<0||index>=currentPack.length||revealedCardFlags[index])return;
+  const nextIndex=revealedCardFlags.indexOf(false);
+  if(index<0||index>=currentPack.length||revealedCardFlags[index]||index!==nextIndex)return;
   const x=currentPack[index];
-  const previous=state.counts[x.card.id]||0;
-  x.isNew=previous===0;
-  x.count=previous+1;
-  state.counts[x.card.id]=x.count;
-  if(x.isNew && state.newIds.indexOf(x.card.id)<0)state.newIds.push(x.card.id);
+  let card=x.card;
+  if(!card||isComplete(card.series)||card.rarity<packLastRarity){
+    const pool=eligibleCards();
+    const minimum=card?Math.max(packLastRarity,card.rarity):packLastRarity;
+    if(pool.length){
+      const rank=rarityRoll(minimum,pool);
+      card=pickCharacter(rank,pool);
+    }else{
+      card=null;
+    }
+  }
+  x.card=card;
+  x.isSkipped=!card;
+  if(card){
+    packLastRarity=card.rarity;
+    const previous=state.counts[card.id]||0;
+    x.isNew=previous===0;
+    x.count=previous+1;
+    state.counts[card.id]=x.count;
+    if(x.isNew && state.newIds.indexOf(card.id)<0)state.newIds.push(card.id);
+  }else{
+    x.isNew=false;
+    x.count=0;
+  }
   revealedCardFlags[index]=true;
   save();
   const slot=document.querySelector('.reveal-slot[data-slot-index="'+index+'"]');
   if(slot){
     slot.classList.add("revealed-slot");
-    slot.innerHTML=cardMarkup(x.card,{count:x.count,isNew:x.isNew});
+    slot.innerHTML=card?cardMarkup(card,{count:x.count,isNew:x.isNew}):'<div class="empty-card-slot"><div>✦</div><strong>COLLECTION COMPLÈTE</strong><small>PLUS DE PERSONNAGES À DÉBLOQUER</small></div>';
   }
+  const nextButton=document.querySelector('[data-reveal-index="'+(index+1)+'"]');
+  if(nextButton)nextButton.disabled=false;
   updateStats();
   renderBinder();
   if(revealedCardFlags.every(Boolean))finalizeCurrentPack();
@@ -744,6 +773,7 @@ function openReveal(cards,type){
   packBeforeCompleted=completedIds();
   packType=type;
   packFinalized=false;
+  packLastRarity=0;
   packCompletionText="";
   const modal=document.getElementById("packModal");
   document.getElementById("modalTitle").textContent=type==="ultra"?"Booster ultra légendaire !":"Booster ouvert !";
@@ -751,6 +781,7 @@ function openReveal(cards,type){
     return '<div class="reveal-slot" data-slot-index="'+i+'"><button class="reveal-back" type="button" data-reveal-index="'+i+'" aria-label="Découvrir la carte '+(i+1)+'"><span class="pack-back-glyph">✦</span><strong>ANIME CARDS</strong><small>CARTE MYSTÈRE</small><span class="pack-back-number">'+String(i+1).padStart(2,"0")+'</span></button></div>';
   }).join("");
   document.querySelectorAll("[data-reveal-index]").forEach(function(button){
+    button.disabled=Number(button.dataset.revealIndex)!==0;
     button.addEventListener("click",function(){revealCardAt(Number(this.dataset.revealIndex));});
   });
   document.getElementById("modalDone").disabled=true;
