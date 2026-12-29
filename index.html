@@ -637,7 +637,7 @@ function finalizeCurrentPack(){
   });
   const now=new Date();
   const newCount=currentPack.filter(x=>x.isNew).length;
-  const ultraCount=currentPack.filter(x=>x.card.rarity===4).length;
+  const ultraCount=currentPack.filter(x=>x.card&&x.card.rarity===4).length;
   state.history.unshift({type:packType,at:now.toLocaleString("fr-FR"),newCount:newCount,ultraCount:ultraCount});
   state.history=state.history.slice(0,30);
   packCompletionText="Tes 10 cartes ont été découvertes et ajoutées à ton classeur.";
@@ -717,7 +717,7 @@ function updateRevealProgress(){
   const done=revealedCardFlags.filter(Boolean).length;
   const total=currentPack.length;
   const newCount=currentPack.filter((x,i)=>revealedCardFlags[i]&&x.isNew).length;
-  const ultraCount=currentPack.filter((x,i)=>revealedCardFlags[i]&&x.card.rarity===4).length;
+  const ultraCount=currentPack.filter((x,i)=>revealedCardFlags[i]&&x.card&&x.card.rarity===4).length;
   document.getElementById("packSummary").innerHTML='<span>'+done+' / '+total+' cartes découvertes</span><span>'+newCount+' nouveau'+(newCount>1?"x":"")+' personnage'+(newCount>1?"s":"")+'</span><span>'+ultraCount+' ultra légendaire révélé'+(ultraCount>1?"s":"")+'</span>';
   document.getElementById("modalSubtitle").textContent=done===total?"Toutes les cartes ont été découvertes !":"Clique sur la prochaine carte mystère pour la révéler ("+done+"/"+total+").";
   const doneButton=document.getElementById("modalDone");
