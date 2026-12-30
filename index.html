@@ -301,7 +301,7 @@ body:before{background-image:none!important;opacity:1!important}
     <div class="modal-bottom"><p id="completionMessage">Tes nouvelles cartes ont été ajoutées à ton classeur.</p><div class="modal-actions"><button class="modal-reveal-all" id="revealAllButton" type="button" onclick="revealAllCards()">RÉVÉLER TOUTES LES CARTES</button><button class="modal-done" id="modalDone">CONTINUER</button></div></div>
   </div>
 </div>
-<div class="bulk-modal-backdrop" id="bulkModal" role="dialog" aria-modal="true" aria-labelledby="bulkModalTitle"><div class="bulk-modal"><div class="bulk-modal-head"><div><h2 id="bulkModalTitle">Tes 10 boosters</h2><p id="bulkModalSubtitle">Déchire les 10 sachets en faisant glisser chaque languette vers le haut.</p></div><button class="bulk-close" id="bulkClose" aria-label="Fermer">×</button></div><div class="bulk-progress" id="bulkProgress">0 / 10 boosters ouverts</div><div class="bulk-pouch-grid" id="bulkPouchGrid"></div><button class="bulk-reveal-btn" id="bulkRevealAll" disabled>RÉVÉLER TOUTES LES CARTES</button><div class="bulk-results" id="bulkResults" hidden></div></div></div>
+<div class="bulk-modal-backdrop" id="bulkModal" role="dialog" aria-modal="true" aria-labelledby="bulkModalTitle"><div class="bulk-modal"><div class="bulk-modal-head"><div><h2 id="bulkModalTitle">Tes 10 boosters</h2><p id="bulkModalSubtitle">Un clic ouvre les 10 boosters. Révèle ensuite les cartes par rangée.</p></div><button class="bulk-close" id="bulkClose" aria-label="Fermer">×</button></div><div class="bulk-progress" id="bulkProgress">0 / 10 boosters ouverts</div><div class="bulk-pouch-grid" id="bulkPouchGrid"></div><button class="bulk-reveal-btn" id="bulkRevealAll">RÉVÉLER LES 10 PREMIÈRES CARTES</button><div class="bulk-results" id="bulkResults" hidden></div></div></div>
 <div class="card-preview-backdrop" id="cardPreview" role="dialog" aria-modal="true" aria-label="Aperçu de la carte"><div class="card-preview-panel"><button class="card-preview-close" id="cardPreviewClose" aria-label="Fermer">×</button><div id="cardPreviewContent"></div><p class="card-preview-hint">Clique en dehors de la carte ou sur × pour fermer</p></div></div>
 <div class="toast" id="toast"></div>
 
@@ -1053,8 +1053,9 @@ function bindPackTear(){
 bindPackTear();
 
 let bulkPacks=[];
-let bulkTornCount=0;
+let bulkRevealStep=0;
 let bulkBeforeCompleted=[];
+let bulkFinalized=false;
 function openTenRegular(){
   try{
     syncTimer();
@@ -1071,49 +1072,46 @@ function openTenRegular(){
       packs.push(cards);
     }
     if(packs.length!==10){showToast("Le stock doit contenir exactement 10 boosters.");return;}
+    if(packs.some(pack=>pack.length!==10)){showToast("Un booster n'a pas pu être préparé correctement.");return;}
     state.readyPacks=0;
     state.specialPacks=0;
     save();syncTimer();
-    bulkPacks=packs;bulkTornCount=0;bulkBeforeCompleted=completedIds();
-    const grid=document.getElementById("bulkPouchGrid");
-    grid.innerHTML=packs.map((p,i)=>'<div class="bulk-pouch" data-bulk-index="'+i+'"><div class="bulk-pouch-seal" data-bulk-seal="'+i+'">↟</div><strong>ANIME<br>CARDS</strong><small>BOOSTER '+(i+1)+' • 10 CARTES</small></div>').join("");
-    document.getElementById("bulkProgress").textContent="0 / 10 boosters ouverts";
-    document.getElementById("bulkModalSubtitle").textContent="Déchire les 10 sachets en faisant glisser chaque languette vers le haut.";
-    document.getElementById("bulkRevealAll").disabled=true;
+    bulkPacks=packs;
+    bulkRevealStep=0;
+    bulkBeforeCompleted=completedIds();
+    bulkFinalized=false;
+    document.getElementById("bulkPouchGrid").hidden=true;
+    document.getElementById("bulkProgress").textContent="0 / 100 cartes révélées";
+    document.getElementById("bulkModalSubtitle").textContent="Les cartes apparaissent par rangée : une carte de chacun des 10 boosters à chaque clic.";
+    document.getElementById("bulkRevealAll").disabled=false;
     document.getElementById("bulkRevealAll").hidden=false;
-    document.getElementById("bulkResults").hidden=true;
+    document.getElementById("bulkRevealAll").textContent="RÉVÉLER LES 10 PREMIÈRES CARTES";
+    document.getElementById("bulkResults").hidden=false;
     document.getElementById("bulkResults").innerHTML="";
     document.getElementById("bulkModal").classList.add("open");
+    revealNextBulkWave();
   }catch(error){console.error(error);showToast("Une erreur a empêché l'ouverture des 10 boosters.");}
 }
-function markBulkPouchTorn(index){
-  const pouch=document.querySelector('.bulk-pouch[data-bulk-index="'+index+'"]');
-  if(!pouch||pouch.classList.contains("torn"))return;
-  pouch.classList.add("torn");bulkTornCount++;
-  document.getElementById("bulkProgress").textContent=bulkTornCount+" / 10 boosters ouverts";
-  if(bulkTornCount===10)document.getElementById("bulkRevealAll").disabled=false;
+function revealNextBulkWave(){
+  if(bulkFinalized||bulkRevealStep>=10)return;
+  const waveIndex=bulkRevealStep;
+  const wave=bulkPacks.map(pack=>pack[waveIndex]).filter(Boolean);
+  bulkRevealStep++;
+  const results=document.getElementById("bulkResults");
+  results.innerHTML=wave.map(card=>cardMarkup(card,{count:0,isNew:false})).join("");
+  results.hidden=false;
+  document.getElementById("bulkProgress").textContent=(bulkRevealStep*10)+" / 100 cartes révélées";
+  if(bulkRevealStep===10){
+    finalizeBulkCards();
+  }else{
+    document.getElementById("bulkRevealAll").textContent="RÉVÉLER LES 10 CARTES SUIVANTES ("+(bulkRevealStep*10)+"/100)";
+  }
 }
-function bindBulkPouchTears(){
-  const grid=document.getElementById("bulkPouchGrid");
-  let active=null,startY=0;
-  grid.addEventListener("pointerdown",function(e){
-    const seal=e.target.closest(".bulk-pouch-seal");if(!seal)return;
-    active=Number(seal.dataset.bulkSeal);startY=e.clientY;
-    if(seal.setPointerCapture)seal.setPointerCapture(e.pointerId);
-    e.preventDefault();
-  });
-  grid.addEventListener("pointermove",function(e){
-    if(active===null)return;
-    if(startY-e.clientY>38){markBulkPouchTorn(active);active=null;}
-  });
-  grid.addEventListener("pointerup",function(){active=null;});
-  grid.addEventListener("pointercancel",function(){active=null;});
-}
-function revealAllBulkCards(){
-  if(bulkTornCount!==10)return;
+function finalizeBulkCards(){
+  if(bulkFinalized)return;
   const results=document.getElementById("bulkResults");
   let newCount=0,ultraCount=0,total=0;
-  const cardsHtml=[];
+  const displayCards=[];
   bulkPacks.forEach(function(pack){
     pack.forEach(function(card){
       if(!card)return;
@@ -1124,7 +1122,7 @@ function revealAllBulkCards(){
       if(isNew){newCount++;if(state.newIds.indexOf(card.id)<0)state.newIds.push(card.id);}
       if(card.rarity===4)ultraCount++;
       total++;
-      cardsHtml.push(cardMarkup(card,{count:count,isNew:isNew}));
+      displayCards.push({card:card,count:count,isNew:isNew});
     });
   });
   const after=completedIds();
@@ -1138,22 +1136,25 @@ function revealAllBulkCards(){
   });
   state.history.unshift({type:"bulk",at:new Date().toLocaleString("fr-FR"),newCount:newCount,ultraCount:ultraCount});
   state.history=state.history.slice(0,30);
+  displayCards.sort(function(a,b){
+    return a.card.rarity-b.card.rarity || a.card.name.localeCompare(b.card.name,"fr");
+  });
   save();renderAll();
-  results.innerHTML=cardsHtml.join("");results.hidden=false;
+  results.innerHTML=displayCards.map(item=>cardMarkup(item.card,{count:item.count,isNew:item.isNew})).join("");
+  results.hidden=false;
   document.getElementById("bulkPouchGrid").hidden=true;
-  document.getElementById("bulkProgress").textContent="100 cartes révélées • "+newCount+" nouveaux personnages";
+  document.getElementById("bulkProgress").textContent=total+" cartes révélées • "+newCount+" nouveaux personnages";
   document.getElementById("bulkRevealAll").hidden=true;
-  document.getElementById("bulkModalSubtitle").textContent="Les 100 cartes de tes 10 boosters sont ajoutées à ton classeur !";
+  document.getElementById("bulkModalSubtitle").textContent="Récapitulatif des 100 cartes, classées de la rareté commune à ultra légendaire.";
+  bulkFinalized=true;
   if(newCompletions.length)showToast("Bravo ! Tu as complété "+newCompletions.map(id=>SERIES.find(s=>s.id===id).name).join(" et ")+" !");
 }
 function closeBulkModal(){
-  if(bulkTornCount!==10||document.getElementById("bulkResults").hidden){showToast("Ouvre les 10 sachets puis révèle toutes les cartes avant de fermer.");return;}
+  if(!bulkFinalized){showToast("Révèle les 100 cartes avant de fermer le récapitulatif.");return;}
   document.getElementById("bulkModal").classList.remove("open");
-  document.getElementById("bulkPouchGrid").hidden=false;
 }
-bindBulkPouchTears();
 document.getElementById("openTenRegular").addEventListener("click",openTenRegular);
-document.getElementById("bulkRevealAll").addEventListener("click",revealAllBulkCards);
+document.getElementById("bulkRevealAll").addEventListener("click",revealNextBulkWave);
 document.getElementById("bulkClose").addEventListener("click",closeBulkModal);
 function closeReveal(){
   if(currentPack.length && !packFinalized){
