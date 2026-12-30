@@ -608,7 +608,7 @@ function weightedPick(items,weightFn){
   return items[items.length-1];
 }
 function rarityRoll(minimum,eligible){
-  const weights=[90,8,1.8,0.19,0.01];
+  const weights=[80,16,3.6,0.38,0.02];
   const options=RARITIES.filter(r=>r.id>=minimum && eligible.some(c=>c.rarity===r.id));
   if(!options.length)return eligible.reduce((a,b)=>a.rarity>b.rarity?a:b).rarity;
   const chosen=weightedPick(options,r=>weights[r.id]);
