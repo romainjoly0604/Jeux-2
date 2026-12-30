@@ -129,14 +129,14 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
 .foil-pack:before{content:"";position:absolute;inset:10px;border:1px solid #e8d49b9c;border-radius:7px;pointer-events:none}
 .foil-pack:after{content:"✦  ✧   ✦     ✧  ✦";position:absolute;left:0;right:0;top:43%;text-align:center;color:#e5d19b66;font-size:19px;letter-spacing:7px;transform:rotate(-17deg)}
 .foil-top-seal,.foil-bottom-seal{position:absolute;left:0;right:0;height:17px;background:repeating-linear-gradient(90deg,#d9c17b 0 3px,#8d7442 3px 5px);z-index:2}
-.foil-top-seal{top:0;border-bottom:1px solid #f4e3a9}.foil-bottom-seal{bottom:0;border-top:1px solid #f4e3a9}
+.foil-top-seal{top:0;border-bottom:1px solid #f4e3a9;cursor:ns-resize;touch-action:none;user-select:none;display:flex;align-items:center;justify-content:center;transition:transform .35s,opacity .35s}.tear-grip{font-size:14px;font-weight:950;color:#342b18;text-shadow:0 1px #fff3;pointer-events:none}.foil-top-seal.dragging{filter:brightness(1.3)}.foil-top-seal.torn{transform:translateY(-150px) rotate(-8deg);opacity:0}.foil-bottom-seal{bottom:0;border-top:1px solid #f4e3a9}
 .foil-art{position:absolute;inset:32px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:1}
 .foil-kicker{font-size:8px;letter-spacing:.28em;color:#e9d8a8;font-weight:900}
 .foil-art strong{font-size:43px;line-height:.92;letter-spacing:.04em;color:#8ce4ff;text-shadow:0 3px 0 #17385c,0 0 18px #65cfffaa;margin:17px 0}
 .foil-subtitle{font-size:9px;letter-spacing:.2em;color:#f5e4b7;font-weight:900}
 .foil-stars{margin-top:24px;color:#e8d39b;font-size:20px}
 .foil-pack.tearing{transform:translateY(120vh) rotate(24deg) scale(.8);opacity:0}
-.tear-pack-btn{border:0;border-radius:11px;padding:13px 22px;background:linear-gradient(110deg,#f5d477,#d99b4e);color:#171727;font-size:11px;font-weight:950;letter-spacing:.08em;box-shadow:0 8px 25px #0005}
+
 .pack-opening-hint{margin:0;color:#aab5cb;font-size:11px}
 
 .reveal-grid .reveal-slot{position:absolute;left:50%;top:50%;width:min(190px,58vw);height:278px;min-height:0;translate:-50% -50%;transform:none;transform-origin:center center;will-change:transform;cursor:pointer;touch-action:manipulation}.reveal-grid .reveal-slot.is-current{z-index:500!important}.reveal-grid .reveal-slot.card-leaving{animation:cardFlyAway .38s cubic-bezier(.45,0,.8,.4) forwards;pointer-events:none}@keyframes cardFlyAway{to{transform:translate(145vw,-55vh) rotate(28deg) scale(.82);opacity:0}}
@@ -233,7 +233,7 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
       <button class="modal-close" id="modalX" aria-label="Fermer">×</button>
     </div>
     <div class="pack-summary" id="packSummary"></div>
-    <div class="pack-opening" id="packOpening" hidden><div class="foil-pack" id="foilPack"><div class="foil-top-seal"></div><div class="foil-art"><span class="foil-kicker">COLLECTION PREMIUM</span><strong>ANIME<br>CARDS</strong><span class="foil-subtitle">BOOSTER • 10 CARTES</span><div class="foil-stars">✦　✧　✦</div></div><div class="foil-bottom-seal"></div></div><button class="tear-pack-btn" id="tearPackBtn">DÉCHIRER LE HAUT</button><p class="pack-opening-hint">Clique pour ouvrir ton booster</p></div>
+    <div class="pack-opening" id="packOpening" hidden><div class="foil-pack" id="foilPack"><div class="foil-top-seal" id="foilTopSeal" role="button" aria-label="Faire glisser vers le haut pour déchirer le booster"><span class="tear-grip">↟</span></div><div class="foil-art"><span class="foil-kicker">COLLECTION PREMIUM</span><strong>ANIME<br>CARDS</strong><span class="foil-subtitle">BOOSTER • 10 CARTES</span><div class="foil-stars">✦　✧　✦</div></div><div class="foil-bottom-seal"></div></div><p class="pack-opening-hint">Glisse ta souris vers le haut sur la languette dorée pour déchirer le booster</p></div>
     <div class="reveal-grid" id="revealGrid"></div>
     <div class="modal-bottom"><p id="completionMessage">Tes nouvelles cartes ont été ajoutées à ton classeur.</p><button class="modal-done" id="modalDone">CONTINUER</button></div>
   </div>
@@ -842,28 +842,60 @@ function openReveal(cards,type){
   reveal.style.display="none";
   bottom.style.display="none";
   document.getElementById("foilPack").classList.remove("tearing");
-  document.getElementById("tearPackBtn").disabled=false;
-  document.getElementById("tearPackBtn").textContent="DÉCHIRER LE HAUT";
-  document.getElementById("tearPackBtn").onclick=startPackTear;
+  document.getElementById("foilTopSeal").classList.remove("torn","dragging");
+  document.getElementById("foilTopSeal").style.transform="";
   positionRevealStack(0);
   document.getElementById("modalDone").disabled=true;
   modal.classList.add("open");
 }
 
-function startPackTear(){
-  const button=document.getElementById("tearPackBtn");
+let packDragStartY=null;
+let packDragActive=false;
+let packTorn=false;
+function finishPackTear(){
+  if(packTorn)return;
+  packTorn=true;
   const pouch=document.getElementById("foilPack");
-  if(button.disabled)return;
-  button.disabled=true;
-  button.textContent="OUVERTURE...";
+  const strip=document.getElementById("foilTopSeal");
+  strip.classList.remove("dragging");
+  strip.classList.add("torn");
   pouch.classList.add("tearing");
   window.setTimeout(function(){
     document.getElementById("packOpening").hidden=true;
     document.getElementById("revealGrid").style.display="block";
     document.querySelector(".modal-bottom").style.display="flex";
     revealCardAt(0);
-  },560);
+  },570);
 }
+function bindPackTear(){
+  const strip=document.getElementById("foilTopSeal");
+  strip.addEventListener("pointerdown",function(e){
+    if(packTorn)return;
+    packDragStartY=e.clientY;
+    packDragActive=true;
+    strip.classList.add("dragging");
+    if(strip.setPointerCapture)strip.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  strip.addEventListener("pointermove",function(e){
+    if(!packDragActive||packTorn)return;
+    const dy=e.clientY-packDragStartY;
+    const upward=Math.min(0,dy);
+    strip.style.transform="translateY("+Math.max(-90,upward)+"px)";
+    if(dy < -42)finishPackTear();
+  });
+  function release(){
+    if(!packDragActive)return;
+    packDragActive=false;
+    if(!packTorn){
+      strip.classList.remove("dragging");
+      strip.style.transform="";
+    }
+  }
+  strip.addEventListener("pointerup",release);
+  strip.addEventListener("pointercancel",release);
+}
+bindPackTear();
 
 function closeReveal(){
   if(currentPack.length && !packFinalized){
