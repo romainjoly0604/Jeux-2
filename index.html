@@ -1074,29 +1074,61 @@ window.retryPortrait=async function(img){
     if(replacement){card.image=replacement;try{const cache=JSON.parse(localStorage.getItem("animePortraitCache_v1")||"{}");cache.images=cache.images||{};cache.images[card.id]={image:replacement,url:card.malUrl||""};cache.savedAt=Date.now();localStorage.setItem("animePortraitCache_v1",JSON.stringify(cache));}catch(e){}renderBinder();}
   }finally{card.portraitRetrying=false;}
 };
+function portraitNameMatches(candidate,card){
+  const wanted=[card.name].concat(card.aliases||[]).map(normalize).filter(Boolean);
+  const got=[candidate.name,candidate.name&&candidate.name.full,candidate.name&&candidate.name.native].concat(candidate.nicknames||[],candidate.name&&candidate.name.alternative||[]).map(normalize).filter(Boolean);
+  return got.some(g=>wanted.some(w=>g===w||g.includes(w)||w.includes(g)));
+}
+async function searchAniListPortrait(card){
+  const aliases=Array.from(new Set([card.name].concat(card.aliases||[])));
+  const query="query ($search: String) { Character(search: $search) { id name { full native alternative } image { large } } }";
+  for(const alias of aliases){
+    try{
+      await wait(750);
+      const response=await fetch("https://graphql.anilist.co",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({query:query,variables:{search:alias}})});
+      if(!response.ok)continue;
+      const json=await response.json(),match=json.data&&json.data.Character;
+      if(match&&match.image&&match.image.large&&portraitNameMatches(match,card)&&!failedPortraitUrls.has(match.image.large))return match.image.large;
+    }catch(e){}
+  }
+  return "";
+}
+async function searchJikanPortrait(card){
+  const aliases=Array.from(new Set([card.name].concat(card.aliases||[])));
+  for(const alias of aliases){
+    try{
+      await wait(420);
+      const response=await fetch("https://api.jikan.moe/v4/characters?q="+encodeURIComponent(alias)+"&limit=10",{headers:{"Accept":"application/json"}});
+      if(!response.ok)continue;
+      const json=await response.json(),list=json.data||[];
+      const match=list.find(x=>portraitNameMatches(x,card));
+      if(match&&match.images){
+        const image=(match.images.webp&&match.images.webp.image_url)||(match.images.jpg&&match.images.jpg.image_url);
+        if(image&&!failedPortraitUrls.has(image)){card.malId=match.mal_id||card.malId||null;card.malUrl=match.url||card.malUrl||"";return image;}
+      }
+    }catch(e){}
+  }
+  return "";
+}
 async function searchPortraitByName(card){
+  // Sources indépendantes : AniList puis MyAnimeList via Jikan, puis Tenrai en dernier recours.
+  let image=await searchAniListPortrait(card);
+  if(image)return image;
+  image=await searchJikanPortrait(card);
+  if(image)return image;
   const aliases=Array.from(new Set([card.name].concat(card.aliases||[])));
   for(const alias of aliases){
     try{
       const response=await tenraiFetch("https://api.tenrai.org/v1/characters?q="+encodeURIComponent(alias)+"&has_image=true&limit=100",{headers:{"Accept":"application/json"}});
-      if(response.status===429){await wait(1800);continue;}
       if(!response.ok)continue;
       const json=await response.json(),list=json.data||[];
-      let match=findApiCharacter(list,card);
-      if(!match){
-        const wanted=normalize(alias);
-        match=list.find(x=>{
-          const name=normalize(x.name||"");
-          return name&&wanted&&(name.includes(wanted)||wanted.includes(name));
-        });
-      }
+      const match=findApiCharacter(list,card);
       if(match&&match.images){
         const options=[match.images.jpg&&match.images.jpg.image_url,match.images.webp&&match.images.webp.image_url,match.images.jpg&&match.images.jpg.small_image_url,match.images.webp&&match.images.webp.small_image_url].filter(Boolean);
-        const image=options.find(x=>!failedPortraitUrls.has(x));
-        if(image){card.malId=match.mal_id||card.malId||null;card.malUrl=match.url||card.malUrl||"";return image;}
+        const found=options.find(x=>!failedPortraitUrls.has(x));
+        if(found){card.malId=match.mal_id||card.malId||null;card.malUrl=match.url||card.malUrl||"";return found;}
       }
     }catch(e){}
-    await wait(180);
   }
   return "";
 }
@@ -1162,14 +1194,13 @@ async function loadPortraits(){
       const image=await searchPortraitByName(card);
       if(image)card.image=image;
       completed++;
-      if(completed%4===0||completed===missing.length){
-        status.textContent="Recherche individuelle : "+completed+" / "+missing.length+" • "+ALL.filter(c=>c.image).length+" / "+TOTAL+" portraits";
-        renderBinder();
-      }
-      await wait(220);
+      status.textContent="Recherche sur AniList, MyAnimeList et Tenrai : "+completed+" / "+missing.length+" • "+ALL.filter(c=>c.image).length+" / "+TOTAL+" portraits";
+      if(completed%2===0||completed===missing.length)renderBinder();
+      await wait(300);
     }
   }
-  await Promise.all([worker(),worker(),worker()]);
+  // Une seule recherche à la fois pour éviter les limites des API publiques.
+  await worker();
   const totalSuccesses=ALL.filter(c=>!!c.image).length;
   try{
     const images={};ALL.forEach(c=>{if(c.image)images[c.id]={image:c.image,url:c.malUrl||""};});
