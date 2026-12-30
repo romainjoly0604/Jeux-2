@@ -23,15 +23,15 @@ button:disabled{opacity:.42;cursor:not-allowed}
 .shell{max-width:1450px;margin:auto;padding:15px 28px 60px}
 .hero{position:relative;overflow:hidden;border:1px solid #333b58;border-radius:25px;padding:29px 32px;background:linear-gradient(110deg,#161b30f5 0%,#1d2240ed 48%,#15182bf2 100%);box-shadow:0 22px 65px #0005}
 .hero:after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;right:-75px;top:-240px;background:radial-gradient(circle,#9d75ff35,transparent 68%);pointer-events:none}
-.hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:center;position:relative;z-index:1}
+.hero-grid{display:flex;justify-content:center;align-items:center;position:relative;z-index:1}
 .eyebrow{font-size:11px;color:#b9a2ff;font-weight:850;letter-spacing:.2em;text-transform:uppercase}
 h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spacing:-.04em}
 .hero p{color:#b4bdd2;max-width:620px;line-height:1.6;margin:0;font-size:14px}
-.progress-wrap{margin-top:22px;max-width:500px}
+.progress-wrap{margin-top:18px;max-width:none;width:100%}
 .progress-label{display:flex;justify-content:space-between;font-size:11px;color:#b6bfd3;margin-bottom:8px}
 .progress{height:8px;border-radius:99px;background:#30374e;overflow:hidden}
 .progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8e67ff,#34c6e7);border-radius:99px;transition:width .4s}
-.timer-card{border:1px solid #424769;border-radius:20px;background:#0d1222c9;padding:20px;max-width:370px;margin-left:auto;width:100%;position:relative}
+.timer-card{border:1px solid #424769;border-radius:20px;background:#0d1222c9;padding:20px;max-width:520px;margin:0 auto;width:100%;position:relative}
 .timer-head{display:flex;justify-content:space-between;align-items:center;color:#b9c3d8;font-size:11px;text-transform:uppercase;letter-spacing:.1em}
 .live-dot{width:7px;height:7px;border-radius:50%;background:#56e4a5;display:inline-block;margin-right:7px;box-shadow:0 0 13px #56e4a5}
 .timer{font-size:50px;font-weight:950;letter-spacing:.06em;text-align:center;margin:10px 0 3px;font-variant-numeric:tabular-nums}
@@ -147,15 +147,6 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
 <main class="shell">
   <section class="hero">
     <div class="hero-grid">
-      <div>
-        <div class="eyebrow">Ta collection commence ici</div>
-        <h1>Le prochain personnage<br>est peut-être légendaire.</h1>
-        <p>Un booster de 10 cartes toutes les 30 secondes, jusqu’à 10 boosters en réserve. Chaque carte est au moins aussi rare que la précédente. Collectionne les personnages des cinq univers et complète leurs classeurs.</p>
-        <div class="progress-wrap">
-          <div class="progress-label"><span>Collection globale</span><strong id="heroProgressText">0 / 251 personnages</strong></div>
-          <div class="progress"><i id="heroProgressBar"></i></div>
-        </div>
-      </div>
       <div class="timer-card">
         <div class="timer-head"><span><i class="live-dot"></i>Prochain booster</span><span id="readyLabel">0 disponible</span></div>
         <div class="timer" id="timer">00:30</div>
@@ -164,6 +155,10 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
         <button class="special-btn" id="openSpecial" hidden>✧ OUVRIR LE BOOSTER ULTRA ✧</button>
         <div class="reward-note" id="rewardNote">10 cartes par booster • stock maximum : 10 boosters</div>
         <div class="api-status" id="apiStatus">Préparation des portraits des personnages…</div>
+        <div class="progress-wrap">
+          <div class="progress-label"><span>Collection globale</span><strong id="heroProgressText">0 / 251 personnages</strong></div>
+          <div class="progress"><i id="heroProgressBar"></i></div>
+        </div>
       </div>
     </div>
   </section>
