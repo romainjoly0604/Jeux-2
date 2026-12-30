@@ -660,7 +660,7 @@ function syncTimer(){
   document.getElementById("timerCaption").textContent=full?"Stock plein • ouvre un booster pour reprendre la recharge":(totalBoosterStock()>0?"Tes boosters t'attendent !":"Le prochain booster arrive bientôt");
   document.getElementById("openRegular").disabled=state.readyPacks<1;
   document.getElementById("openRegular").textContent="OUVRIR UN BOOSTER ("+state.readyPacks+")";
-  const bulkButton=document.getElementById("openTenRegular");bulkButton.hidden=state.readyPacks<10;bulkButton.disabled=state.readyPacks<10;
+  const bulkButton=document.getElementById("openTenRegular");bulkButton.hidden=totalBoosterStock()<10;bulkButton.disabled=totalBoosterStock()<10;
   const special=document.getElementById("openSpecial");
   special.hidden=state.specialPacks<1;
   special.textContent="✧ OUVRIR LE BOOSTER ULTRA ("+state.specialPacks+") ✧";
@@ -1058,14 +1058,21 @@ let bulkBeforeCompleted=[];
 function openTenRegular(){
   try{
     syncTimer();
-    if(state.readyPacks<10){showToast("Il te faut 10 boosters classiques pour les ouvrir ensemble.");return;}
+    if(totalBoosterStock()<10){showToast("Il te faut 10 boosters pour les ouvrir ensemble.");return;}
     const packs=[];
-    for(let i=0;i<10;i++){
+    for(let i=0;i<state.readyPacks;i++){
       const cards=makeRegularPack();
-      if(!cards||!cards.length){showToast("Impossible de préparer les 10 boosters.");return;}
+      if(!cards||!cards.length){showToast("Impossible de préparer les boosters classiques.");return;}
       packs.push(cards);
     }
-    state.readyPacks-=10;
+    for(let i=0;i<state.specialPacks;i++){
+      const cards=makeUltraPack();
+      if(!cards||!cards.length){showToast("Impossible de préparer un booster ultra.");return;}
+      packs.push(cards);
+    }
+    if(packs.length!==10){showToast("Le stock doit contenir exactement 10 boosters.");return;}
+    state.readyPacks=0;
+    state.specialPacks=0;
     save();syncTimer();
     bulkPacks=packs;bulkTornCount=0;bulkBeforeCompleted=completedIds();
     const grid=document.getElementById("bulkPouchGrid");
