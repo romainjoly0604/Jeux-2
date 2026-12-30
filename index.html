@@ -726,12 +726,14 @@ function updateRevealProgress(){
 function positionRevealStack(activeIndex){
   document.querySelectorAll(".reveal-slot").forEach(function(slot){
     const index=Number(slot.dataset.slotIndex);
+    const revealed=Boolean(revealedCardFlags[index]);
     const distance=index-activeIndex;
     const depth=Math.abs(distance);
-    const shift=distance*5;
-    const lower=depth*3;
-    const angle=distance*0.65;
-    slot.style.zIndex=String(index===activeIndex?200:100-depth);
+    const shift=revealed?(index*2):(distance*4);
+    const lower=revealed?(index*2):(depth*2);
+    const angle=revealed?0:distance*0.45;
+    slot.style.left=revealed?"75%":"25%";
+    slot.style.zIndex=String(revealed?300+index:(index===activeIndex?200:100-depth));
     slot.style.transform="translate(calc(-50% + "+shift+"px), calc(-50% + "+lower+"px)) rotate("+angle+"deg)";
   });
 }
