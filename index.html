@@ -279,8 +279,20 @@ body.theme-dark .card-preview-backdrop{background:#08090deF}
 body.theme-dark .card-preview-panel{background:radial-gradient(ellipse at 50% 0%,#39343e,#222329 72%);border-color:#625363}
 body.theme-dark .card-preview-close{background:#39363f;border-color:#625363;color:#fff}
 body.theme-dark .card-preview-hint{color:#c0b5c0}
-/* Les photos de cerisiers restent visibles sur le fond sombre. */
-body.theme-dark .sakura-photo-layer .photo{mix-blend-mode:screen;opacity:.34;filter:saturate(1.3) contrast(1.08) brightness(1.18)}
+/* Les photos de cerisiers restent visibles, fondues dans le fond sombre. */
+body.theme-dark{
+  background:
+    radial-gradient(ellipse 46rem 34rem at 0% 0%,rgba(142,83,111,.19) 0%,rgba(105,72,91,.10) 38%,transparent 76%),
+    radial-gradient(ellipse 44rem 32rem at 100% 100%,rgba(142,83,111,.17) 0%,rgba(105,72,91,.09) 40%,transparent 76%),
+    linear-gradient(135deg,#222326 0%,#191a1d 56%,#252126 100%);
+}
+body.theme-dark .sakura-photo-layer .photo{
+  mix-blend-mode:screen;
+  opacity:.27;
+  filter:saturate(1.16) contrast(1.02) brightness(1.08) blur(2px);
+  -webkit-mask-image:radial-gradient(ellipse at center,transparent 0%,rgba(0,0,0,.25) 17%,rgba(0,0,0,.82) 38%,rgba(0,0,0,.55) 58%,transparent 88%);
+  mask-image:radial-gradient(ellipse at center,transparent 0%,rgba(0,0,0,.25) 17%,rgba(0,0,0,.82) 38%,rgba(0,0,0,.55) 58%,transparent 88%);
+}
 body.theme-dark .sakura-leaf-field i{opacity:.82}
 
 </style>
