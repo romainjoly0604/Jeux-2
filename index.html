@@ -122,10 +122,13 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
 .modal-top p{margin:5px 0 0;color:#aeb8ce;font-size:11px}
 .modal-close{border:1px solid #414a63;background:#1a2132;color:#fff;border-radius:10px;width:37px;height:37px;font-size:19px}
 .pack-summary{margin:14px 0 18px;padding:10px 12px;border-radius:11px;background:#ffffff0b;border:1px solid #ffffff16;color:#b8c2d7;font-size:11px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.reveal-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-.reveal-grid .anime-card{animation:appear .38s both;animation-delay:calc(var(--i)*55ms)}
-@keyframes appear{from{opacity:0;transform:translateY(17px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
-.reveal-grid .card-inner{min-height:230px}.reveal-grid .card-photo,.reveal-grid .card-photo-placeholder{height:145px}
+.reveal-grid{position:relative;display:block;width:100%;max-width:620px;height:326px;margin:0 auto;overflow:visible;perspective:1000px}
+.reveal-grid .reveal-slot{position:absolute;left:50%;top:50%;width:min(190px,58vw);height:278px;min-height:0;transform:translate(-50%,-50%);transform-origin:center center;transition:transform .32s ease;will-change:transform}
+.reveal-grid .reveal-back{width:100%;height:100%;min-height:278px}
+.reveal-grid .anime-card{width:100%;height:100%;animation:none}
+.reveal-grid .card-inner{height:100%;min-height:272px}
+.reveal-grid .card-photo,.reveal-grid .card-photo-placeholder{height:166px;flex-shrink:0}
+.reveal-grid .empty-card-slot{height:100%;min-height:272px;box-sizing:border-box}
 .modal-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
 .modal-bottom p{color:#9eabc4;font-size:11px;margin:0}
 .modal-done{border:0;border-radius:11px;background:linear-gradient(110deg,#9d7aff,#54c8e7);color:#101321;padding:12px 19px;font-weight:950}
@@ -133,7 +136,7 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
 .toast.show{opacity:1;transform:translateY(0)}
 .api-status{font-size:10px;color:#8190ad;margin-top:7px}
 @media(max-width:850px){.hero-grid{grid-template-columns:1fr}.timer-card{margin:0;max-width:none}.reveal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:560px){.topbar{padding:15px 14px 8px;align-items:flex-start}.shell{padding:10px 14px 45px}.brand-name{font-size:11px}.brand-sub{font-size:9px}.top-stats{gap:5px}.stat-pill{min-width:0;padding:7px 8px}.stat-pill span{font-size:8px}.stat-pill strong{font-size:14px}.hero{padding:22px 18px}.timer{font-size:42px}.tabs{width:100%}.tab{flex:1;padding:10px 7px;font-size:10px}.section-head{align-items:flex-start;flex-direction:column}.series-banner{align-items:flex-start;flex-direction:column}.series-progress{max-width:none;width:100%}.card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card-inner{min-height:220px}.card-photo,.card-photo-placeholder{height:135px}.reveal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.modal{padding:15px}.reveal-grid .card-inner{min-height:207px}.reveal-grid .card-photo,.reveal-grid .card-photo-placeholder{height:125px}.reveal-back{min-height:207px}.modal-bottom{align-items:flex-start;flex-direction:column}.modal-done{width:100%}}
+@media(max-width:560px){.topbar{padding:15px 14px 8px;align-items:flex-start}.shell{padding:10px 14px 45px}.brand-name{font-size:11px}.brand-sub{font-size:9px}.top-stats{gap:5px}.stat-pill{min-width:0;padding:7px 8px}.stat-pill span{font-size:8px}.stat-pill strong{font-size:14px}.hero{padding:22px 18px}.timer{font-size:42px}.tabs{width:100%}.tab{flex:1;padding:10px 7px;font-size:10px}.section-head{align-items:flex-start;flex-direction:column}.series-banner{align-items:flex-start;flex-direction:column}.series-progress{max-width:none;width:100%}.card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card-inner{min-height:220px}.card-photo,.card-photo-placeholder{height:135px}.reveal-grid{height:286px}.reveal-grid .reveal-slot{width:min(176px,58vw);height:242px}.reveal-grid .reveal-back{min-height:242px}.modal{padding:15px}.reveal-grid .card-inner{min-height:236px}.reveal-grid .card-photo,.reveal-grid .card-photo-placeholder{height:136px}.reveal-grid .empty-card-slot{min-height:236px}.modal-bottom{align-items:flex-start;flex-direction:column}.modal-done{width:100%}}
 </style>
 </head>
 <body>
@@ -587,7 +590,7 @@ function weightedPick(items,weightFn){
   return items[items.length-1];
 }
 function rarityRoll(minimum,eligible){
-  const weights=[70,22,7,0.999,0.001];
+  const weights=[65,25,8,1.8,0.2];
   const options=RARITIES.filter(r=>r.id>=minimum && eligible.some(c=>c.rarity===r.id));
   if(!options.length)return eligible.reduce((a,b)=>a.rarity>b.rarity?a:b).rarity;
   const chosen=weightedPick(options,r=>weights[r.id]);
@@ -720,6 +723,18 @@ function updateRevealProgress(){
   doneButton.textContent=done===total?"RANGER LES CARTES":"DÉCOUVRE LES CARTES ("+done+"/"+total+")";
   document.getElementById("completionMessage").textContent=done===total?packCompletionText:"Chaque clic découvre une carte. Tu peux choisir celle que tu veux révéler ensuite.";
 }
+function positionRevealStack(activeIndex){
+  document.querySelectorAll(".reveal-slot").forEach(function(slot){
+    const index=Number(slot.dataset.slotIndex);
+    const distance=index-activeIndex;
+    const depth=Math.abs(distance);
+    const shift=distance*5;
+    const lower=depth*3;
+    const angle=distance*0.65;
+    slot.style.zIndex=String(index===activeIndex?200:100-depth);
+    slot.style.transform="translate(calc(-50% + "+shift+"px), calc(-50% + "+lower+"px)) rotate("+angle+"deg)";
+  });
+}
 function revealCardAt(index){
   const nextIndex=revealedCardFlags.indexOf(false);
   if(index<0||index>=currentPack.length||revealedCardFlags[index]||index!==nextIndex)return;
@@ -757,6 +772,8 @@ function revealCardAt(index){
   }
   const nextButton=document.querySelector('[data-reveal-index="'+(index+1)+'"]');
   if(nextButton)nextButton.disabled=false;
+  const nextIndex=revealedCardFlags.indexOf(false);
+  positionRevealStack(nextIndex>=0?nextIndex:index);
   updateStats();
   renderBinder();
   if(revealedCardFlags.every(Boolean))finalizeCurrentPack();
@@ -779,6 +796,7 @@ function openReveal(cards,type){
     button.disabled=Number(button.dataset.revealIndex)!==0;
     button.addEventListener("click",function(){revealCardAt(Number(this.dataset.revealIndex));});
   });
+  positionRevealStack(0);
   document.getElementById("modalDone").disabled=true;
   updateRevealProgress();
   modal.classList.add("open");
