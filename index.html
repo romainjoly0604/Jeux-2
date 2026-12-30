@@ -189,9 +189,22 @@ body:after{content:"";position:fixed;z-index:0;inset:-20% 0;pointer-events:none;
 button,.anime-card,.series-banner,.stat-pill,.history-item,.timer-card,.modal,.card-inner{backdrop-filter:blur(7px)}
 @media(max-width:700px){body:before{opacity:.42;background-size:70vw auto,70vw auto}}
 .sakura-leaf-field{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}.sakura-leaf-field i{position:absolute;top:-30px;width:10px;height:15px;border-radius:90% 0 90% 0;background:linear-gradient(135deg,#f7c5d5,#e99bb6);opacity:.72;animation:petalDrift 15s linear infinite}.sakura-leaf-field i:nth-child(1){left:8%;animation-delay:-2s}.sakura-leaf-field i:nth-child(2){left:19%;animation-delay:-11s;animation-duration:19s}.sakura-leaf-field i:nth-child(3){left:31%;animation-delay:-6s}.sakura-leaf-field i:nth-child(4){left:43%;animation-delay:-13s;animation-duration:18s}.sakura-leaf-field i:nth-child(5){left:56%;animation-delay:-4s}.sakura-leaf-field i:nth-child(6){left:67%;animation-delay:-9s;animation-duration:21s}.sakura-leaf-field i:nth-child(7){left:77%;animation-delay:-15s}.sakura-leaf-field i:nth-child(8){left:88%;animation-delay:-7s;animation-duration:17s}.sakura-leaf-field i:nth-child(9){left:95%;animation-delay:-12s}.sakura-leaf-field i:nth-child(10){left:3%;animation-delay:-17s;animation-duration:20s}@keyframes petalDrift{0%{transform:translate3d(0,-5vh,0) rotate(0);opacity:0}10%{opacity:.72}50%{transform:translate3d(55px,55vh,0) rotate(260deg)}100%{transform:translate3d(-35px,115vh,0) rotate(620deg);opacity:0}}
+
+/* Photographies de sakura pour remplacer les branches illustrées */
+body:before{background-image:none!important;opacity:1!important}
+.sakura-photo-layer{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.sakura-photo-layer .photo{position:absolute;background-image:url("https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Cherry_Blossom_%28Unsplash%29.jpg/1280px-Cherry_Blossom_%28Unsplash%29.jpg");background-size:cover;background-position:center;mix-blend-mode:multiply;opacity:.38;filter:saturate(1.18) contrast(1.04);-webkit-mask-image:radial-gradient(ellipse at center,#000 32%,#0009 58%,transparent 78%);mask-image:radial-gradient(ellipse at center,#000 32%,#0009 58%,transparent 78%)}
+.sakura-photo-layer .p1{width:min(48vw,650px);height:min(38vw,460px);top:-95px;left:-125px;transform:rotate(-13deg);background-position:45% 45%}
+.sakura-photo-layer .p2{width:min(43vw,590px);height:min(34vw,420px);right:-125px;top:24%;transform:rotate(155deg);background-position:50% 40%}
+.sakura-photo-layer .p3{width:min(48vw,640px);height:min(37vw,450px);left:-145px;bottom:-130px;transform:rotate(18deg);background-position:38% 50%}
+.sakura-photo-layer .p4{width:min(42vw,560px);height:min(33vw,400px);right:-120px;bottom:-115px;transform:rotate(175deg);background-position:50% 50%}
+.sakura-leaf-field{z-index:1}
+.topbar,.shell{z-index:2}
+@media(max-width:700px){.sakura-photo-layer .p1,.sakura-photo-layer .p3{width:75vw;height:60vw;opacity:.27}.sakura-photo-layer .p2,.sakura-photo-layer .p4{width:70vw;height:56vw;opacity:.27}}
 </style>
 </head>
 <body>
+<div class="sakura-photo-layer" aria-hidden="true"><div class="photo p1"></div><div class="photo p2"></div><div class="photo p3"></div><div class="photo p4"></div></div>
 <div class="sakura-leaf-field" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <header class="topbar">
   <div class="brand"><div class="brand-mark">✦</div><div><div class="brand-name">ANIME CARD ARCHIVE</div><div class="brand-sub">COLLECTION • BOOSTERS • RARETÉS</div></div></div>
