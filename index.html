@@ -590,7 +590,7 @@ function weightedPick(items,weightFn){
   return items[items.length-1];
 }
 function rarityRoll(minimum,eligible){
-  const weights=[65,25,8,1.8,0.2];
+  const weights=[90,8,1.8,0.19,0.01];
   const options=RARITIES.filter(r=>r.id>=minimum && eligible.some(c=>c.rarity===r.id));
   if(!options.length)return eligible.reduce((a,b)=>a.rarity>b.rarity?a:b).rarity;
   const chosen=weightedPick(options,r=>weights[r.id]);
@@ -605,12 +605,16 @@ function pickCharacter(rarity,pool){
 function makeRegularPack(){
   const pool=eligibleCards();
   if(!pool.length){showToast("Tous les univers sont complétés ! Tu as terminé la collection.");return null;}
-  const cards=[];let min=0;
-  for(let i=0;i<10;i++){
-    const rank=rarityRoll(min,pool);
+  // On tire chaque rareté indépendamment, puis on les trie pour garder
+  // l'ordre croissant sans augmenter artificiellement les chances des rares.
+  const ranks=[];
+  for(let i=0;i<10;i++)ranks.push(rarityRoll(0,pool));
+  ranks.sort((a,b)=>a-b);
+  const cards=[];
+  ranks.forEach(function(rank){
     const card=pickCharacter(rank,pool);
-    if(card){cards.push(card);min=card.rarity;}
-  }
+    if(card)cards.push(card);
+  });
   return cards;
 }
 function makeUltraPack(){
