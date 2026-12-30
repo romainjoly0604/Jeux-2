@@ -157,7 +157,7 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
 .reveal-grid .empty-card-slot{height:100%;min-height:272px;box-sizing:border-box}
 .modal-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
 .modal-bottom p{color:#9eabc4;font-size:11px;margin:0}
-.modal-done{border:0;border-radius:11px;background:linear-gradient(110deg,#9d7aff,#54c8e7);color:#101321;padding:12px 19px;font-weight:950}
+.modal-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.modal-reveal-all{border:1px solid #e7c56e;border-radius:11px;background:linear-gradient(110deg,#473719,#8a682b);color:#fff3c6;padding:12px 14px;font-weight:900;font-size:10px;cursor:pointer}.modal-reveal-all:hover{filter:brightness(1.18)}.modal-done{border:0;border-radius:11px;background:linear-gradient(110deg,#9d7aff,#54c8e7);color:#101321;padding:12px 19px;font-weight:950}
 .toast{position:fixed;right:20px;bottom:20px;z-index:40;background:#18253a;border:1px solid #4f6d8d;color:#eef6ff;padding:13px 16px;border-radius:12px;box-shadow:0 10px 35px #0008;font-size:12px;max-width:320px;opacity:0;transform:translateY(12px);transition:.25s;pointer-events:none}
 .toast.show{opacity:1;transform:translateY(0)}
 .api-status{font-size:10px;color:#8190ad;margin-top:7px}
@@ -295,7 +295,7 @@ body:before{background-image:none!important;opacity:1!important}
     <div class="pack-opening" id="packOpening" hidden><div class="foil-pack" id="foilPack"><div class="foil-top-seal" id="foilTopSeal" role="button" aria-label="Faire glisser vers le haut pour déchirer le booster"><span class="tear-grip">↟</span></div><div class="foil-art"><span class="foil-kicker">COLLECTION PREMIUM</span><strong>ANIME<br>CARDS</strong><span class="foil-subtitle">BOOSTER • 10 CARTES</span><div class="foil-stars">✦　✧　✦</div></div><div class="foil-bottom-seal"></div></div><p class="pack-opening-hint">Glisse ta souris vers le haut sur la languette dorée pour déchirer le booster</p></div>
     <div class="reveal-grid" id="revealGrid"></div>
     <div class="pack-final-wrap" id="packFinalWrap" hidden><div class="pack-final-title">LES CARTES DE TON BOOSTER</div><div class="pack-final-cards" id="packFinalCards"></div></div>
-    <div class="modal-bottom"><p id="completionMessage">Tes nouvelles cartes ont été ajoutées à ton classeur.</p><button class="modal-done" id="modalDone">CONTINUER</button></div>
+    <div class="modal-bottom"><p id="completionMessage">Tes nouvelles cartes ont été ajoutées à ton classeur.</p><div class="modal-actions"><button class="modal-reveal-all" id="revealAllButton" type="button" onclick="revealAllCards()">RÉVÉLER TOUTES LES CARTES</button><button class="modal-done" id="modalDone">CONTINUER</button></div></div>
   </div>
 </div>
 <div class="card-preview-backdrop" id="cardPreview" role="dialog" aria-modal="true" aria-label="Aperçu de la carte"><div class="card-preview-panel"><button class="card-preview-close" id="cardPreviewClose" aria-label="Fermer">×</button><div id="cardPreviewContent"></div><p class="card-preview-hint">Clique en dehors de la carte ou sur × pour fermer</p></div></div>
@@ -815,6 +815,7 @@ function updateRevealProgress(){
   const doneButton=document.getElementById("modalDone");
   doneButton.disabled=!packFinalized;
   doneButton.textContent=packFinalized?"RANGER LES CARTES":"FAIS DISPARAÎTRE LA CARTE ("+done+"/"+total+")";
+  document.getElementById("revealAllButton").hidden=packFinalized||!packTorn;
   document.getElementById("completionMessage").textContent=packFinalized?packCompletionText+" Les cartes avec le badge NEW sont celles que tu viens de découvrir.":"La carte affichée rejoint ton classeur. Clique dessus pour passer à la suivante.";
 }
 function positionRevealStack(activeIndex){
@@ -885,7 +886,7 @@ function playCardFlipSound(){
     osc.connect(tap);tap.connect(ctx.destination);osc.start(now+0.035);osc.stop(now+0.12);
   }catch(e){}
 }
-function revealCardAt(index){
+function revealCardAt(index,silent){
   const nextIndex=revealedCardFlags.indexOf(false);
   if(index<0||index>=currentPack.length||revealedCardFlags[index]||index!==nextIndex)return;
   const x=currentPack[index];
@@ -901,8 +902,7 @@ function revealCardAt(index){
     }
   }
   x.card=card;
-  playCardFlipSound();
-  if(card&&card.rarity>=3)playRarityJingle(card.rarity);
+  if(!silent){playCardFlipSound();if(card&&card.rarity>=3)playRarityJingle(card.rarity);}
   x.isSkipped=!card;
   if(card){
     packLastRarity=card.rarity;
@@ -935,6 +935,14 @@ function revealCardAt(index){
   positionRevealStack(index);
   updateStats();
   renderBinder();
+  updateRevealProgress();
+}
+function revealAllCards(){
+  if(packFinalized||!packTorn)return;
+  for(let i=0;i<currentPack.length;i++){
+    if(!revealedCardFlags[i])revealCardAt(i,true);
+  }
+  finalizeCurrentPack();
   updateRevealProgress();
 }
 function dismissRevealCard(index){
@@ -983,6 +991,7 @@ function openReveal(cards,type){
   document.getElementById("foilTopSeal").style.transform="";
   positionRevealStack(0);
   document.getElementById("modalDone").disabled=true;
+  document.getElementById("revealAllButton").hidden=true;
   modal.classList.add("open");
 }
 
