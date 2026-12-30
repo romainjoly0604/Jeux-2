@@ -856,6 +856,32 @@ function playRarityJingle(rank){
     });
   }catch(e){}
 }
+function playCardFlipSound(){
+  try{
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx)return;
+    rarityAudioContext=rarityAudioContext||new AudioCtx();
+    const ctx=rarityAudioContext;
+    if(ctx.state==="suspended")ctx.resume();
+    const now=ctx.currentTime;
+    // Petit souffle doux suivi d'un clic feutré, comme une carte qu'on retourne.
+    const length=Math.floor(ctx.sampleRate*0.16);
+    const buffer=ctx.createBuffer(1,length,ctx.sampleRate);
+    const data=buffer.getChannelData(0);
+    for(let i=0;i<length;i++){
+      const fade=1-i/length;
+      data[i]=(Math.random()*2-1)*fade*fade;
+    }
+    const noise=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
+    noise.buffer=buffer;filter.type=" bandpass";filter.frequency.setValueAtTime(1500,now);filter.frequency.exponentialRampToValueAtTime(650,now+0.14);filter.Q.value=0.7;
+    gain.gain.setValueAtTime(0.0001,now);gain.gain.exponentialRampToValueAtTime(0.12,now+0.018);gain.gain.exponentialRampToValueAtTime(0.0001,now+0.16);
+    noise.connect(filter);filter.connect(gain);gain.connect(ctx.destination);noise.start(now);noise.stop(now+0.17);
+    const osc=ctx.createOscillator(),tap=ctx.createGain();
+    osc.type="triangle";osc.frequency.setValueAtTime(210,now+0.035);osc.frequency.exponentialRampToValueAtTime(115,now+0.095);
+    tap.gain.setValueAtTime(0.0001,now+0.035);tap.gain.exponentialRampToValueAtTime(0.045,now+0.045);tap.gain.exponentialRampToValueAtTime(0.0001,now+0.11);
+    osc.connect(tap);tap.connect(ctx.destination);osc.start(now+0.035);osc.stop(now+0.12);
+  }catch(e){}
+}
 function revealCardAt(index){
   const nextIndex=revealedCardFlags.indexOf(false);
   if(index<0||index>=currentPack.length||revealedCardFlags[index]||index!==nextIndex)return;
@@ -872,6 +898,7 @@ function revealCardAt(index){
     }
   }
   x.card=card;
+  playCardFlipSound();
   if(card&&card.rarity>=3)playRarityJingle(card.rarity);
   x.isSkipped=!card;
   if(card){
