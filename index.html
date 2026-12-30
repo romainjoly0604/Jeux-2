@@ -683,7 +683,11 @@ function makeRegularPack(){
   // On tire chaque rareté indépendamment, puis on les trie pour garder
   // l'ordre croissant sans augmenter artificiellement les chances des rares.
   const ranks=[];
-  for(let i=0;i<10;i++)ranks.push(rarityRoll(0,pool));
+  // Les 9 premières cartes gardent les probabilités habituelles.
+  for(let i=0;i<9;i++)ranks.push(rarityRoll(0,pool));
+  // La dernière carte du booster est toujours Épique ou mieux.
+  const epicOrBetter=pool.filter(c=>c.rarity>=2);
+  ranks.push(epicOrBetter.length?rarityRoll(2,pool):rarityRoll(0,pool));
   ranks.sort((a,b)=>a-b);
   const cards=[];
   ranks.forEach(function(rank){
