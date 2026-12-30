@@ -123,7 +123,7 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
 .modal-close{border:1px solid #414a63;background:#1a2132;color:#fff;border-radius:10px;width:37px;height:37px;font-size:19px}
 .pack-summary{margin:14px 0 18px;padding:10px 12px;border-radius:11px;background:#ffffff0b;border:1px solid #ffffff16;color:#b8c2d7;font-size:11px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .reveal-grid{position:relative;display:block;width:100%;max-width:620px;height:326px;margin:0 auto;overflow:visible;perspective:1000px}
-.reveal-grid .reveal-slot{position:absolute;left:50%;top:50%;width:min(190px,58vw);height:278px;min-height:0;transform:translate(-50%,-50%);transform-origin:center center;will-change:transform;cursor:pointer;touch-action:manipulation}.reveal-grid .reveal-slot.is-current{z-index:500!important}.reveal-grid .reveal-slot.card-leaving{animation:cardFlyAway .38s cubic-bezier(.45,0,.8,.4) forwards;pointer-events:none}@keyframes cardFlyAway{to{transform:translate(145vw,-55vh) rotate(28deg) scale(.82);opacity:0}}
+.reveal-grid .reveal-slot{position:absolute;left:50%;top:50%;width:min(190px,58vw);height:278px;min-height:0;translate:-50% -50%;transform:none;transform-origin:center center;will-change:transform;cursor:pointer;touch-action:manipulation}.reveal-grid .reveal-slot.is-current{z-index:500!important}.reveal-grid .reveal-slot.card-leaving{animation:cardFlyAway .38s cubic-bezier(.45,0,.8,.4) forwards;pointer-events:none}@keyframes cardFlyAway{to{transform:translate(145vw,-55vh) rotate(28deg) scale(.82);opacity:0}}
 .reveal-grid .reveal-back{width:100%;height:100%;min-height:278px}
 .reveal-grid .anime-card{width:100%;height:100%;animation:none}
 .reveal-grid .card-inner{height:100%;min-height:272px}
@@ -731,7 +731,8 @@ function positionRevealStack(activeIndex){
     slot.style.left="50%";
     slot.style.top="50%";
     slot.style.zIndex=String(400-index);
-    slot.style.transform="translate(calc(-50% + "+(depth*1.4)+"px), calc(-50% + "+(depth*1.4)+"px))";
+    slot.style.translate="calc(-50% + "+(depth*1.4)+"px) calc(-50% + "+(depth*1.4)+"px)";
+    slot.style.transform="none";
   });
 }
 function revealCardAt(index){
@@ -770,7 +771,8 @@ function revealCardAt(index){
     slot.style.left="50%";
     slot.style.top="50%";
     slot.style.zIndex="1000";
-    slot.style.transform="translate(-50%,-50%)";
+    slot.style.translate="-50% -50%";
+    slot.style.transform="none";
     slot.innerHTML=card?cardMarkup(card,{count:x.count,isNew:x.isNew}):'<div class="empty-card-slot"><div>✦</div><strong>COLLECTION COMPLÈTE</strong><small>PLUS DE PERSONNAGES À DÉBLOQUER</small></div>';
     slot.setAttribute("role","button");
     slot.setAttribute("tabindex","0");
