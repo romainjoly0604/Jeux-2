@@ -772,8 +772,8 @@ function revealCardAt(index){
   }
   const nextButton=document.querySelector('[data-reveal-index="'+(index+1)+'"]');
   if(nextButton)nextButton.disabled=false;
-  const nextIndex=revealedCardFlags.indexOf(false);
-  positionRevealStack(nextIndex>=0?nextIndex:index);
+  const nextAfterReveal=revealedCardFlags.indexOf(false);
+  positionRevealStack(nextAfterReveal>=0?nextAfterReveal:index);
   updateStats();
   renderBinder();
   if(revealedCardFlags.every(Boolean))finalizeCurrentPack();
