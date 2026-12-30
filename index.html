@@ -122,7 +122,7 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
 .modal-top p{margin:5px 0 0;color:#aeb8ce;font-size:11px}
 .modal-close{border:1px solid #414a63;background:#1a2132;color:#fff;border-radius:10px;width:37px;height:37px;font-size:19px}
 .pack-summary{margin:14px 0 18px;padding:10px 12px;border-radius:11px;background:#ffffff0b;border:1px solid #ffffff16;color:#b8c2d7;font-size:11px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.reveal-grid{position:relative;display:block;width:100%;max-width:620px;height:326px;margin:0 auto;overflow:visible;perspective:1000px}
+.reveal-grid{position:relative;display:block;width:100%;max-width:620px;height:326px;margin:0 auto;overflow:visible;perspective:1000px}.pack-final-wrap{margin:8px auto 4px;max-height:58vh;overflow-y:auto;padding:2px 5px 12px}.pack-final-title{text-align:center;color:#e8dcff;font-size:12px;font-weight:900;letter-spacing:.14em;margin:4px 0 14px}.pack-final-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.pack-final-cards .card-inner{min-height:190px;padding:6px}.pack-final-cards .card-name{font-size:11px;min-height:27px}.pack-final-cards .card-photo,.pack-final-cards .card-photo-placeholder{height:112px}.pack-final-cards .card-photo-placeholder strong{font-size:27px}.pack-final-cards .card-footer{padding-top:5px}.pack-final-cards .card-rarity,.pack-final-cards .card-universe{font-size:8px}@media(max-width:700px){.pack-final-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.pack-final-cards .card-inner{min-height:190px}.pack-final-wrap{max-height:55vh}}
 .pack-opening{min-height:390px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
 .pack-opening[hidden]{display:none}
 .foil-pack{position:relative;width:min(250px,68vw);height:350px;border:2px solid #d5bd79;border-radius:13px;overflow:hidden;background:radial-gradient(ellipse at 50% 25%,#31558b 0%,#172d55 38%,#101a37 72%,#80633a 120%);box-shadow:0 20px 50px #0009,inset 0 0 30px #e6ca7930;transform-origin:50% 10%;transition:transform .55s cubic-bezier(.2,.8,.25,1),opacity .55s}
@@ -235,6 +235,7 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
     <div class="pack-summary" id="packSummary"></div>
     <div class="pack-opening" id="packOpening" hidden><div class="foil-pack" id="foilPack"><div class="foil-top-seal" id="foilTopSeal" role="button" aria-label="Faire glisser vers le haut pour déchirer le booster"><span class="tear-grip">↟</span></div><div class="foil-art"><span class="foil-kicker">COLLECTION PREMIUM</span><strong>ANIME<br>CARDS</strong><span class="foil-subtitle">BOOSTER • 10 CARTES</span><div class="foil-stars">✦　✧　✦</div></div><div class="foil-bottom-seal"></div></div><p class="pack-opening-hint">Glisse ta souris vers le haut sur la languette dorée pour déchirer le booster</p></div>
     <div class="reveal-grid" id="revealGrid"></div>
+    <div class="pack-final-wrap" id="packFinalWrap" hidden><div class="pack-final-title">LES CARTES DE TON BOOSTER</div><div class="pack-final-cards" id="packFinalCards"></div></div>
     <div class="modal-bottom"><p id="completionMessage">Tes nouvelles cartes ont été ajoutées à ton classeur.</p><button class="modal-done" id="modalDone">CONTINUER</button></div>
   </div>
 </div>
@@ -667,6 +668,14 @@ function finalizeCurrentPack(){
     else if(state.pendingSpecialPacks>0)packCompletionText+="Ton booster ultra est en attente d'une place dans ton stock.";
   }
   packFinalized=true;
+  const finalWrap=document.getElementById("packFinalWrap");
+  const finalCards=document.getElementById("packFinalCards");
+  finalCards.innerHTML=currentPack.map(function(x){
+    if(!x.card)return '<div class="empty-card-slot"><div>✦</div><strong>EMPLACEMENT VIDE</strong></div>';
+    return cardMarkup(x.card,{count:x.count,isNew:x.isNew});
+  }).join("");
+  finalWrap.hidden=false;
+  document.getElementById("revealGrid").style.display="none";
   save();
   renderAll();
 }
@@ -738,11 +747,11 @@ function updateRevealProgress(){
   const newCount=currentPack.filter((x,i)=>revealedCardFlags[i]&&x.isNew).length;
   const ultraCount=currentPack.filter((x,i)=>revealedCardFlags[i]&&x.card&&x.card.rarity===4).length;
   document.getElementById("packSummary").innerHTML='<span>'+done+' / '+total+' cartes découvertes</span><span>'+newCount+' nouveau'+(newCount>1?"x":"")+' personnage'+(newCount>1?"s":"")+'</span><span>'+ultraCount+' ultra légendaire révélé'+(ultraCount>1?"s":"")+'</span>';
-  document.getElementById("modalSubtitle").textContent=packFinalized?"Toutes les cartes ont été découvertes !":"Clique sur la carte affichée pour la faire sortir et découvrir celle du dessous ("+done+"/"+total+").";
+  document.getElementById("modalSubtitle").textContent=packFinalized?"Voici les "+total+" cartes obtenues dans ce booster !":"Clique sur la carte affichée pour la faire sortir et découvrir celle du dessous ("+done+"/"+total+").";
   const doneButton=document.getElementById("modalDone");
   doneButton.disabled=!packFinalized;
   doneButton.textContent=packFinalized?"RANGER LES CARTES":"FAIS DISPARAÎTRE LA CARTE ("+done+"/"+total+")";
-  document.getElementById("completionMessage").textContent=packFinalized?packCompletionText:"La carte affichée rejoint ton classeur. Clique dessus pour passer à la suivante.";
+  document.getElementById("completionMessage").textContent=packFinalized?packCompletionText+" Les cartes avec le badge NEW sont celles que tu viens de découvrir.":"La carte affichée rejoint ton classeur. Clique dessus pour passer à la suivante.";
 }
 function positionRevealStack(activeIndex){
   document.querySelectorAll(".reveal-slot").forEach(function(slot){
@@ -840,6 +849,8 @@ function openReveal(cards,type){
   }).join("");
   const opening=document.getElementById("packOpening");
   const reveal=document.getElementById("revealGrid");
+  document.getElementById("packFinalWrap").hidden=true;
+  document.getElementById("packFinalCards").innerHTML="";
   const bottom=document.querySelector(".modal-bottom");
   opening.hidden=false;
   modal.classList.add("pack-opening-active");
