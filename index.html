@@ -740,7 +740,7 @@ function cardMarkup(c,opts){
   else if(opts.isNew && count>1){badge='<span class="card-badge new" style="left:7px;right:auto">NEW</span><span class="card-badge count">x'+count+'</span>';}
   else if(opts.isNew){badge='<span class="card-badge new">NEW</span>';}
   else if(count>1){badge='<span class="card-badge count">x'+count+'</span>';}
-  let picture=c.image?'<img class="card-photo" src="'+escapeAttr(c.image)+'" alt="'+escapeAttr(c.name)+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(makePlaceholderNode(this.alt))">':'<div class="card-photo-placeholder"><strong>'+escapeHtml(c.name.split(" ").map(x=>x[0]).slice(0,2).join(""))+'</strong><span>PORTRAIT</span></div>';
+  let picture=c.image?'<img class="card-photo" src="'+escapeAttr(c.image)+'" alt="'+escapeAttr(c.name)+'" data-character-id="'+escapeAttr(c.id)+'" loading="lazy" referrerpolicy="no-referrer" onerror="window.retryPortrait(this)">':'<div class="card-photo-placeholder"><strong>'+escapeHtml(c.name.split(" ").map(x=>x[0]).slice(0,2).join(""))+'</strong><span>PORTRAIT</span></div>';
   if(locked){return '<div class="anime-card card-locked"><div class="card-inner"><div class="lock-symbol">✦</div><div class="locked-name">Personnage verrouillé</div><div class="locked-meta">'+rarity.name.toUpperCase()+'</div></div></div>';}
   return '<div class="anime-card r-'+rarity.key+'">'+badge+'<div class="card-inner"><div class="card-name">'+escapeHtml(c.name)+'</div>'+picture+'<div class="card-footer"><div class="card-rarity">'+rarity.name+'</div><div class="card-universe">'+escapeHtml(SERIES.find(s=>s.id===c.series).name)+'</div></div></div></div>';
 }
@@ -1030,6 +1030,68 @@ function findApiCharacter(list,c){
   return null;
 }
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+const failedPortraitUrls=new Set();
+window.retryPortrait=async function(img){
+  const id=img&&img.dataset?img.dataset.characterId:"";
+  const card=ALL.find(x=>x.id===id);
+  const failed=img?img.src:"";
+  if(!card)return;
+  if(failed)failedPortraitUrls.add(failed);
+  img.onerror=null;
+  img.replaceWith(makePlaceholderNode(card.name));
+  card.image="";
+  try{
+    const cache=JSON.parse(localStorage.getItem("animePortraitCache_v1")||"{}");
+    if(cache.images)delete cache.images[card.id];
+    localStorage.setItem("animePortraitCache_v1",JSON.stringify(cache));
+  }catch(e){}
+  if(card.portraitRetrying)return;
+  card.portraitRetrying=true;
+  try{
+    const anime=SERIES.find(s=>s.id===card.series);
+    const aliases=Array.from(new Set([card.name].concat(card.aliases||[])));
+    let replacement="";
+    for(const alias of aliases){
+      const url="https://api.tenrai.org/v1/characters?q="+encodeURIComponent(alias)+"&has_image=true&limit=100"+(anime?"&anime="+anime.mal:"");
+      try{
+        const response=await fetch(url,{headers:{"Accept":"application/json"}});
+        if(response.ok){
+          const json=await response.json();
+          const match=findApiCharacter(json.data||[],card);
+          if(match){
+            card.malId=match.mal_id||card.malId;
+            card.malUrl=match.url||card.malUrl;
+            const options=[match.images&&match.images.jpg&&match.images.jpg.image_url,match.images&&match.images.webp&&match.images.webp.image_url,match.images&&match.images.jpg&&match.images.jpg.small_image_url,match.images&&match.images.webp&&match.images.webp.small_image_url].filter(Boolean);
+            replacement=options.find(x=>!failedPortraitUrls.has(x))||"";
+          }
+        }
+      }catch(e){}
+      if(replacement)break;
+      await wait(350);
+    }
+    if(!replacement&&card.malId){
+      try{
+        const response=await fetch("https://api.tenrai.org/v1/characters/"+card.malId+"/pictures",{headers:{"Accept":"application/json"}});
+        if(response.ok){
+          const json=await response.json();
+          const options=(json.data||[]).map(x=>x.jpg&&x.jpg.image_url).filter(Boolean);
+          replacement=options.find(x=>!failedPortraitUrls.has(x))||"";
+        }
+      }catch(e){}
+    }
+    if(replacement){
+      card.image=replacement;
+      try{
+        const cache=JSON.parse(localStorage.getItem("animePortraitCache_v1")||"{}");
+        cache.images=cache.images||{};
+        cache.images[card.id]={image:replacement,url:card.malUrl||""};
+        cache.savedAt=Date.now();
+        localStorage.setItem("animePortraitCache_v1",JSON.stringify(cache));
+      }catch(e){}
+      renderBinder();
+    }
+  }finally{card.portraitRetrying=false;}
+};
 async function loadPortraits(){
   const status=document.getElementById("apiStatus");
   try{
@@ -1053,7 +1115,8 @@ async function loadPortraits(){
         if(!c)return;
         const match=findApiCharacter(list,c);
         if(match && match.images){
-          c.image=(match.images.webp&&match.images.webp.image_url)||(match.images.jpg&&match.images.jpg.image_url)||(match.images.webp&&match.images.webp.small_image_url)||(match.images.jpg&&match.images.jpg.small_image_url)||"";
+          c.image=(match.images.jpg&&match.images.jpg.image_url)||(match.images.webp&&match.images.webp.image_url)||(match.images.jpg&&match.images.jpg.small_image_url)||(match.images.webp&&match.images.webp.small_image_url)||"";
+          c.malId=match.mal_id||c.malId||null;
           c.malUrl=match.url||"";
           if(c.image)successes++;
         }
@@ -1077,7 +1140,8 @@ async function loadPortraits(){
           const json=await response.json();
           const match=findApiCharacter(json.data||[],c);
           if(match&&match.images){
-            c.image=(match.images.webp&&match.images.webp.image_url)||(match.images.jpg&&match.images.jpg.image_url)||(match.images.webp&&match.images.webp.small_image_url)||(match.images.jpg&&match.images.jpg.small_image_url)||"";
+            c.image=(match.images.jpg&&match.images.jpg.image_url)||(match.images.webp&&match.images.webp.image_url)||(match.images.jpg&&match.images.jpg.small_image_url)||(match.images.webp&&match.images.webp.small_image_url)||"";
+          c.malId=match.mal_id||c.malId||null;
             c.malUrl=match.url||"";
             if(c.image)successes++;
           }
