@@ -730,7 +730,7 @@ function positionRevealStack(activeIndex){
     const distance=index-activeIndex;
     const depth=Math.abs(distance);
     const shift=revealed?(index*2):(distance*4);
-    const lower=revealed?(index*2):(depth*2);
+    const lower=revealed?(-32+index*2):(depth*2);
     const angle=revealed?0:distance*0.45;
     slot.style.left=revealed?"75%":"25%";
     slot.style.zIndex=String(revealed?300+index:(index===activeIndex?200:100-depth));
