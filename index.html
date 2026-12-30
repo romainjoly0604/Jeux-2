@@ -123,7 +123,7 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
 .modal-close{border:1px solid #414a63;background:#1a2132;color:#fff;border-radius:10px;width:37px;height:37px;font-size:19px}
 .pack-summary{margin:14px 0 18px;padding:10px 12px;border-radius:11px;background:#ffffff0b;border:1px solid #ffffff16;color:#b8c2d7;font-size:11px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .reveal-grid{position:relative;display:block;width:100%;max-width:620px;height:326px;margin:0 auto;overflow:visible;perspective:1000px}
-.reveal-grid .reveal-slot{position:absolute;left:50%;top:50%;width:min(190px,58vw);height:278px;min-height:0;transform:translate(-50%,-50%);transform-origin:center center;transition:transform .32s ease;will-change:transform}
+.reveal-grid .reveal-slot{position:absolute;left:50%;top:50%;width:min(190px,58vw);height:278px;min-height:0;transform:translate(-50%,-50%);transform-origin:center center;will-change:transform;cursor:pointer;touch-action:manipulation}.reveal-grid .reveal-slot.is-current{z-index:500!important}.reveal-grid .reveal-slot.card-leaving{animation:cardFlyAway .38s cubic-bezier(.45,0,.8,.4) forwards;pointer-events:none}@keyframes cardFlyAway{to{transform:translate(145vw,-55vh) rotate(28deg) scale(.82);opacity:0}}
 .reveal-grid .reveal-back{width:100%;height:100%;min-height:278px}
 .reveal-grid .anime-card{width:100%;height:100%;animation:none}
 .reveal-grid .card-inner{height:100%;min-height:272px}
@@ -136,7 +136,7 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
 .toast.show{opacity:1;transform:translateY(0)}
 .api-status{font-size:10px;color:#8190ad;margin-top:7px}
 @media(max-width:850px){.hero-grid{grid-template-columns:1fr}.timer-card{margin:0;max-width:none}.reveal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:560px){.topbar{padding:15px 14px 8px;align-items:flex-start}.shell{padding:10px 14px 45px}.brand-name{font-size:11px}.brand-sub{font-size:9px}.top-stats{gap:5px}.stat-pill{min-width:0;padding:7px 8px}.stat-pill span{font-size:8px}.stat-pill strong{font-size:14px}.hero{padding:22px 18px}.timer{font-size:42px}.tabs{width:100%}.tab{flex:1;padding:10px 7px;font-size:10px}.section-head{align-items:flex-start;flex-direction:column}.series-banner{align-items:flex-start;flex-direction:column}.series-progress{max-width:none;width:100%}.card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card-inner{min-height:220px}.card-photo,.card-photo-placeholder{height:135px}.reveal-grid{height:286px}.reveal-grid .reveal-slot{width:min(176px,43vw);height:242px}.reveal-grid .reveal-back{min-height:242px}.modal{padding:15px}.reveal-grid .card-inner{min-height:236px}.reveal-grid .card-photo,.reveal-grid .card-photo-placeholder{height:136px}.reveal-grid .empty-card-slot{min-height:236px}.modal-bottom{align-items:flex-start;flex-direction:column}.modal-done{width:100%}}
+@media(max-width:560px){.topbar{padding:15px 14px 8px;align-items:flex-start}.shell{padding:10px 14px 45px}.brand-name{font-size:11px}.brand-sub{font-size:9px}.top-stats{gap:5px}.stat-pill{min-width:0;padding:7px 8px}.stat-pill span{font-size:8px}.stat-pill strong{font-size:14px}.hero{padding:22px 18px}.timer{font-size:42px}.tabs{width:100%}.tab{flex:1;padding:10px 7px;font-size:10px}.section-head{align-items:flex-start;flex-direction:column}.series-banner{align-items:flex-start;flex-direction:column}.series-progress{max-width:none;width:100%}.card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card-inner{min-height:220px}.card-photo,.card-photo-placeholder{height:135px}.reveal-grid{height:286px}.reveal-grid .reveal-slot{width:min(176px,58vw);height:242px}.reveal-grid .reveal-back{min-height:242px}.modal{padding:15px}.reveal-grid .card-inner{min-height:236px}.reveal-grid .card-photo,.reveal-grid .card-photo-placeholder{height:136px}.reveal-grid .empty-card-slot{min-height:236px}.modal-bottom{align-items:flex-start;flex-direction:column}.modal-done{width:100%}}
 </style>
 </head>
 <body>
@@ -200,7 +200,7 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
   <section class="view" id="view-rules">
     <div class="section-head"><div><h2>Comment jouer</h2><p>Les règles de ta collection Anime Cards.</p></div></div>
     <div class="series-banner"><div><div class="series-title">⏱️ Un booster toutes les 30 secondes</div><div class="series-meta">Le temps continue de s'écouler même lorsque tu fermes la page. Tu peux conserver au maximum 10 boosters en tout.</div></div></div>
-    <div class="series-banner"><div><div class="series-title">🖱️ Découvre les cartes une par une</div><div class="series-meta">Après l’ouverture, clique sur chaque carte mystère pour la révéler. Elle rejoint ton classeur seulement au moment où tu la découvres.</div></div></div>
+    <div class="series-banner"><div><div class="series-title">🖱️ Découvre les cartes une par une</div><div class="series-meta">La première carte apparaît directement. Clique dessus pour la faire sortir de l’écran et découvrir la carte placée juste dessous. Chaque carte rejoint ton classeur lorsqu’elle apparaît.</div></div></div>
     <div class="series-banner"><div><div class="series-title">📈 Des cartes de plus en plus rares</div><div class="series-meta">Dans un même booster, une carte ne peut jamais être moins rare que la carte précédente.</div></div></div>
     <div class="series-banner"><div><div class="series-title">🎨 Cinq niveaux de rareté</div><div class="series-meta">Commun (gris) → Peu commun (bleu) → Épique (violet) → Légendaire (jaune) → Ultra légendaire (noir aux reflets arc-en-ciel).</div></div></div>
     <div class="series-banner"><div><div class="series-title">🏆 Complète un animé</div><div class="series-meta">Quand tu possèdes tous les personnages d'un univers, tu gagnes un booster spécial composé uniquement de cartes ultra légendaires. Les boosters normaux ne donnent ensuite plus de cartes de cet univers.</div></div></div>
@@ -717,24 +717,19 @@ function updateRevealProgress(){
   const newCount=currentPack.filter((x,i)=>revealedCardFlags[i]&&x.isNew).length;
   const ultraCount=currentPack.filter((x,i)=>revealedCardFlags[i]&&x.card&&x.card.rarity===4).length;
   document.getElementById("packSummary").innerHTML='<span>'+done+' / '+total+' cartes découvertes</span><span>'+newCount+' nouveau'+(newCount>1?"x":"")+' personnage'+(newCount>1?"s":"")+'</span><span>'+ultraCount+' ultra légendaire révélé'+(ultraCount>1?"s":"")+'</span>';
-  document.getElementById("modalSubtitle").textContent=done===total?"Toutes les cartes ont été découvertes !":"Clique sur la prochaine carte mystère pour la révéler ("+done+"/"+total+").";
+  document.getElementById("modalSubtitle").textContent=packFinalized?"Toutes les cartes ont été découvertes !":"Clique sur la carte affichée pour la faire sortir et découvrir celle du dessous ("+done+"/"+total+").";
   const doneButton=document.getElementById("modalDone");
-  doneButton.disabled=done<total;
-  doneButton.textContent=done===total?"RANGER LES CARTES":"DÉCOUVRE LES CARTES ("+done+"/"+total+")";
-  document.getElementById("completionMessage").textContent=done===total?packCompletionText:"Chaque clic découvre une carte. Tu peux choisir celle que tu veux révéler ensuite.";
+  doneButton.disabled=!packFinalized;
+  doneButton.textContent=packFinalized?"RANGER LES CARTES":"FAIS DISPARAÎTRE LA CARTE ("+done+"/"+total+")";
+  document.getElementById("completionMessage").textContent=packFinalized?packCompletionText:"La carte affichée rejoint ton classeur. Clique dessus pour passer à la suivante.";
 }
 function positionRevealStack(activeIndex){
   document.querySelectorAll(".reveal-slot").forEach(function(slot){
     const index=Number(slot.dataset.slotIndex);
-    const revealed=Boolean(revealedCardFlags[index]);
-    const distance=index-activeIndex;
-    const depth=Math.abs(distance);
-    const shift=revealed?(index*2):(distance*4);
-    const lower=revealed?(-32+index*2):(depth*2);
-    const angle=revealed?0:distance*0.45;
-    slot.style.left=revealed?"75%":"25%";
-    slot.style.zIndex=String(revealed?300+index:(index===activeIndex?200:100-depth));
-    slot.style.transform="translate(calc(-50% + "+shift+"px), calc(-50% + "+lower+"px)) rotate("+angle+"deg)";
+    const depth=Math.max(0,index-activeIndex);
+    slot.style.left="50%";
+    slot.style.zIndex=String(400-index);
+    slot.style.transform="translate(calc(-50% + "+(depth*1.4)+"px), calc(-50% + "+(depth*1.4)+"px))";
   });
 }
 function revealCardAt(index){
@@ -769,17 +764,34 @@ function revealCardAt(index){
   save();
   const slot=document.querySelector('.reveal-slot[data-slot-index="'+index+'"]');
   if(slot){
-    slot.classList.add("revealed-slot");
+    slot.classList.add("revealed-slot","is-current");
     slot.innerHTML=card?cardMarkup(card,{count:x.count,isNew:x.isNew}):'<div class="empty-card-slot"><div>✦</div><strong>COLLECTION COMPLÈTE</strong><small>PLUS DE PERSONNAGES À DÉBLOQUER</small></div>';
+    slot.setAttribute("role","button");
+    slot.setAttribute("tabindex","0");
+    slot.setAttribute("aria-label","Faire disparaître la carte "+(index+1)+" et voir la suivante");
+    slot.addEventListener("click",function(){dismissRevealCard(index);},{once:true});
+    slot.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();dismissRevealCard(index);}},{once:true});
   }
-  const nextButton=document.querySelector('[data-reveal-index="'+(index+1)+'"]');
-  if(nextButton)nextButton.disabled=false;
-  const nextAfterReveal=revealedCardFlags.indexOf(false);
-  positionRevealStack(nextAfterReveal>=0?nextAfterReveal:index);
+  positionRevealStack(index);
   updateStats();
   renderBinder();
-  if(revealedCardFlags.every(Boolean))finalizeCurrentPack();
   updateRevealProgress();
+}
+function dismissRevealCard(index){
+  if(!revealedCardFlags[index]||packFinalized)return;
+  const slot=document.querySelector('.reveal-slot[data-slot-index="'+index+'"]');
+  if(!slot)return;
+  slot.classList.add("card-leaving");
+  const nextIndex=revealedCardFlags.indexOf(false);
+  window.setTimeout(function(){
+    slot.remove();
+    if(nextIndex>=0){
+      revealCardAt(nextIndex);
+    }else{
+      finalizeCurrentPack();
+      updateRevealProgress();
+    }
+  },390);
 }
 function openReveal(cards,type){
   currentPack=cards.map(c=>({card:c,isNew:false,count:0}));
@@ -792,16 +804,12 @@ function openReveal(cards,type){
   const modal=document.getElementById("packModal");
   document.getElementById("modalTitle").textContent=type==="ultra"?"Booster ultra légendaire !":"Booster ouvert !";
   document.getElementById("revealGrid").innerHTML=currentPack.map(function(x,i){
-    return '<div class="reveal-slot" data-slot-index="'+i+'"><button class="reveal-back" type="button" data-reveal-index="'+i+'" aria-label="Découvrir la carte '+(i+1)+'"><span class="pack-back-glyph">✦</span><strong>ANIME CARDS</strong><small>CARTE MYSTÈRE</small><span class="pack-back-number">'+String(i+1).padStart(2,"0")+'</span></button></div>';
+    return '<div class="reveal-slot" data-slot-index="'+i+'"><div class="reveal-back"><span class="pack-back-glyph">✦</span><strong>ANIME CARDS</strong><small>CARTE MYSTÈRE</small><span class="pack-back-number">'+String(i+1).padStart(2,"0")+'</span></div></div>';
   }).join("");
-  document.querySelectorAll("[data-reveal-index]").forEach(function(button){
-    button.disabled=Number(button.dataset.revealIndex)!==0;
-    button.addEventListener("click",function(){revealCardAt(Number(this.dataset.revealIndex));});
-  });
   positionRevealStack(0);
   document.getElementById("modalDone").disabled=true;
-  updateRevealProgress();
   modal.classList.add("open");
+  revealCardAt(0);
 }
 
 function closeReveal(){
