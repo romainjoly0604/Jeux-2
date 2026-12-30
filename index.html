@@ -727,7 +727,9 @@ function positionRevealStack(activeIndex){
   document.querySelectorAll(".reveal-slot").forEach(function(slot){
     const index=Number(slot.dataset.slotIndex);
     const depth=Math.max(0,index-activeIndex);
+    if(revealedCardFlags[index])return;
     slot.style.left="50%";
+    slot.style.top="50%";
     slot.style.zIndex=String(400-index);
     slot.style.transform="translate(calc(-50% + "+(depth*1.4)+"px), calc(-50% + "+(depth*1.4)+"px))";
   });
@@ -765,6 +767,10 @@ function revealCardAt(index){
   const slot=document.querySelector('.reveal-slot[data-slot-index="'+index+'"]');
   if(slot){
     slot.classList.add("revealed-slot","is-current");
+    slot.style.left="50%";
+    slot.style.top="50%";
+    slot.style.zIndex="1000";
+    slot.style.transform="translate(-50%,-50%)";
     slot.innerHTML=card?cardMarkup(card,{count:x.count,isNew:x.isNew}):'<div class="empty-card-slot"><div>✦</div><strong>COLLECTION COMPLÈTE</strong><small>PLUS DE PERSONNAGES À DÉBLOQUER</small></div>';
     slot.setAttribute("role","button");
     slot.setAttribute("tabindex","0");
