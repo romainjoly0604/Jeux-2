@@ -945,6 +945,7 @@ function revealAllCards(){
   finalizeCurrentPack();
   updateRevealProgress();
 }
+window.revealAllCards=revealAllCards;
 function dismissRevealCard(index){
   if(!revealedCardFlags[index]||packFinalized)return;
   const slot=document.querySelector('.reveal-slot[data-slot-index="'+index+'"]');
