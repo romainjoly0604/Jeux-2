@@ -116,7 +116,7 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
 .footer-note{color:#66728b;text-align:center;font-size:10px;margin-top:35px}
 .modal-backdrop{display:none;position:fixed;inset:0;z-index:20;background:#050711eF;backdrop-filter:blur(10px);padding:22px;overflow:auto;align-items:center;justify-content:center}
 .modal-backdrop.open{display:flex}
-.modal{max-width:1100px;width:100%;border:1px solid #4a426a;background:radial-gradient(ellipse at 50% 0%,#332753,#121728 60%);border-radius:22px;padding:23px;box-shadow:0 25px 100px #000b}
+.modal{max-width:1100px;width:100%;border:1px solid #4a426a;background:radial-gradient(ellipse at 50% 0%,#332753,#121728 60%);border-radius:22px;padding:23px;box-shadow:0 25px 100px #000b}.modal.pack-opening-active{position:relative;min-height:540px}.modal.pack-opening-active .pack-opening{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:6;min-height:390px;pointer-events:none}.modal.pack-opening-active .foil-top-seal{pointer-events:auto}.modal.pack-opening-active .reveal-grid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:100%}
 .modal-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .modal-top h2{margin:0;font-size:21px}
 .modal-top p{margin:5px 0 0;color:#aeb8ce;font-size:11px}
@@ -828,6 +828,9 @@ function openReveal(cards,type){
   packBeforeCompleted=completedIds();
   packType=type;
   packFinalized=false;
+  packTorn=false;
+  packDragActive=false;
+  packDragStartY=null;
   packLastRarity=0;
   packCompletionText="";
   const modal=document.getElementById("packModal");
@@ -839,6 +842,7 @@ function openReveal(cards,type){
   const reveal=document.getElementById("revealGrid");
   const bottom=document.querySelector(".modal-bottom");
   opening.hidden=false;
+  modal.classList.add("pack-opening-active");
   reveal.style.display="none";
   bottom.style.display="none";
   document.getElementById("foilPack").classList.remove("tearing");
@@ -860,11 +864,14 @@ function finishPackTear(){
   strip.classList.remove("dragging");
   strip.classList.add("torn");
   pouch.classList.add("tearing");
+  const reveal=document.getElementById("revealGrid");
+  reveal.style.display="block";
+  // La première carte apparaît derrière le booster pendant sa chute.
+  window.setTimeout(function(){revealCardAt(0);},120);
   window.setTimeout(function(){
     document.getElementById("packOpening").hidden=true;
-    document.getElementById("revealGrid").style.display="block";
     document.querySelector(".modal-bottom").style.display="flex";
-    revealCardAt(0);
+    document.getElementById("packModal").classList.remove("pack-opening-active");
   },570);
 }
 function bindPackTear(){
