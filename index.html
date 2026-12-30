@@ -1056,23 +1056,109 @@ window.retryPortrait=async function(img){
     if(replacement){card.image=replacement;try{const cache=JSON.parse(localStorage.getItem("animePortraitCache_v1")||"{}");cache.images=cache.images||{};cache.images[card.id]={image:replacement,url:card.malUrl||""};cache.savedAt=Date.now();localStorage.setItem("animePortraitCache_v1",JSON.stringify(cache));}catch(e){}renderBinder();}
   }finally{card.portraitRetrying=false;}
 };
+async function searchPortraitByName(card){
+  const aliases=Array.from(new Set([card.name].concat(card.aliases||[])));
+  for(const alias of aliases){
+    try{
+      const response=await fetch("https://api.tenrai.org/v1/characters?q="+encodeURIComponent(alias)+"&has_image=true&limit=100",{headers:{"Accept":"application/json"}});
+      if(response.status===429){await wait(1800);continue;}
+      if(!response.ok)continue;
+      const json=await response.json(),list=json.data||[];
+      let match=findApiCharacter(list,card);
+      if(!match){
+        const wanted=normalize(alias);
+        match=list.find(x=>{
+          const name=normalize(x.name||"");
+          return name&&wanted&&(name.includes(wanted)||wanted.includes(name));
+        });
+      }
+      if(match&&match.images){
+        const options=[match.images.jpg&&match.images.jpg.image_url,match.images.webp&&match.images.webp.image_url,match.images.jpg&&match.images.jpg.small_image_url,match.images.webp&&match.images.webp.small_image_url].filter(Boolean);
+        const image=options.find(x=>!failedPortraitUrls.has(x));
+        if(image){card.malId=match.mal_id||card.malId||null;card.malUrl=match.url||card.malUrl||"";return image;}
+      }
+    }catch(e){}
+    await wait(180);
+  }
+  return "";
+}
 async function loadPortraits(){
   const status=document.getElementById("apiStatus");
-  try{const cache=JSON.parse(localStorage.getItem("animePortraitCache_v1")||"{}");if(cache.savedAt&&Date.now()-cache.savedAt<86400000){ALL.forEach(c=>{if(cache.images&&cache.images[c.id]){c.image=cache.images[c.id].image||"";c.malUrl=cache.images[c.id].url||"";}});const cached=ALL.filter(c=>c.image).length;if(cached>30){status.textContent=cached+" portraits chargés depuis le cache.";renderBinder();}}}catch(e){}
+  try{
+    const cache=JSON.parse(localStorage.getItem("animePortraitCache_v1")||"{}");
+    if(cache.savedAt&&Date.now()-cache.savedAt<86400000){
+      ALL.forEach(c=>{if(cache.images&&cache.images[c.id]){c.image=cache.images[c.id].image||"";c.malUrl=cache.images[c.id].url||"";}});
+      const cached=ALL.filter(c=>c.image).length;
+      if(cached>30){status.textContent=cached+" portraits chargés depuis le cache.";renderBinder();}
+    }
+  }catch(e){}
+  // Premier passage : personnages rattachés directement à chaque anime.
   for(let i=0;i<SERIES.length;i++){
     const series=SERIES[i];
-    try{const response=await fetch("https://api.tenrai.org/v1/anime/"+series.mal+"/characters",{headers:{"Accept":"application/json"}});if(response.ok){const json=await response.json(),list=json.data||[];series.characters.forEach(row=>{const card=ALL.find(x=>x.id===series.id+"-"+row[0]);if(!card)return;const match=findApiCharacter(list,card);if(match&&match.images){card.image=(match.images.jpg&&match.images.jpg.image_url)||(match.images.webp&&match.images.webp.image_url)||(match.images.jpg&&match.images.jpg.small_image_url)||(match.images.webp&&match.images.webp.small_image_url)||"";card.malId=match.mal_id||card.malId||null;card.malUrl=match.url||"";}});}}catch(e){}
-    status.textContent="Portraits chargés : "+ALL.filter(c=>c.image).length+" / "+TOTAL;await wait(280);
+    try{
+      const response=await fetch("https://api.tenrai.org/v1/anime/"+series.mal+"/characters",{headers:{"Accept":"application/json"}});
+      if(response.ok){
+        const json=await response.json(),list=json.data||[];
+        series.characters.forEach(row=>{
+          const card=ALL.find(x=>x.id===series.id+"-"+row[0]);
+          if(!card)return;
+          const match=findApiCharacter(list,card);
+          if(match&&match.images){
+            card.image=(match.images.jpg&&match.images.jpg.image_url)||(match.images.webp&&match.images.webp.image_url)||(match.images.jpg&&match.images.jpg.small_image_url)||(match.images.webp&&match.images.webp.small_image_url)||"";
+            card.malId=match.mal_id||card.malId||null;card.malUrl=match.url||"";
+          }
+        });
+      }
+    }catch(e){}
+    status.textContent="Portraits chargés : "+ALL.filter(c=>c.image).length+" / "+TOTAL;
+    await wait(250);
   }
-  // Une recherche groupée par anime remplace les centaines de recherches individuelles.
+  // Deuxième passage : catalogue paginé par anime.
   for(let i=0;i<SERIES.length;i++){
     const series=SERIES[i];
-    try{const list=await getPortraitCatalog(series);series.characters.forEach(row=>{const card=ALL.find(x=>x.id===series.id+"-"+row[0]);if(!card||card.image)return;const match=findApiCharacter(list,card);if(match&&match.images){card.image=(match.images.jpg&&match.images.jpg.image_url)||(match.images.webp&&match.images.webp.image_url)||(match.images.jpg&&match.images.jpg.small_image_url)||(match.images.webp&&match.images.webp.small_image_url)||"";card.malId=match.mal_id||card.malId||null;card.malUrl=match.url||"";}});}catch(e){}
-    status.textContent="Recherche groupée des portraits : "+(i+1)+" / "+SERIES.length+" anime";renderBinder();await wait(300);
+    try{
+      const list=await getPortraitCatalog(series);
+      series.characters.forEach(row=>{
+        const card=ALL.find(x=>x.id===series.id+"-"+row[0]);
+        if(!card||card.image)return;
+        const match=findApiCharacter(list,card);
+        if(match&&match.images){
+          card.image=(match.images.jpg&&match.images.jpg.image_url)||(match.images.webp&&match.images.webp.image_url)||(match.images.jpg&&match.images.jpg.small_image_url)||(match.images.webp&&match.images.webp.small_image_url)||"";
+          card.malId=match.mal_id||card.malId||null;card.malUrl=match.url||"";
+        }
+      });
+    }catch(e){}
+    status.textContent="Catalogue "+series.name+" : "+ALL.filter(c=>c.image).length+" / "+TOTAL;
+    renderBinder();await wait(250);
   }
+  // Dernier recours : recherche globale par nom, sans filtre anime (les personnages
+  // peuvent être référencés sous une autre saison ou un autre arc).
+  const missing=ALL.filter(c=>!c.image);
+  let completed=0;
+  let next=0;
+  async function worker(){
+    while(true){
+      const index=next++;
+      if(index>=missing.length)return;
+      const card=missing[index];
+      const image=await searchPortraitByName(card);
+      if(image)card.image=image;
+      completed++;
+      if(completed%4===0||completed===missing.length){
+        status.textContent="Recherche individuelle : "+completed+" / "+missing.length+" • "+ALL.filter(c=>c.image).length+" / "+TOTAL+" portraits";
+        renderBinder();
+      }
+      await wait(220);
+    }
+  }
+  await Promise.all([worker(),worker(),worker()]);
   const totalSuccesses=ALL.filter(c=>!!c.image).length;
-  try{const images={};ALL.forEach(c=>{if(c.image)images[c.id]={image:c.image,url:c.malUrl};});localStorage.setItem("animePortraitCache_v1",JSON.stringify({savedAt:Date.now(),images:images}));}catch(e){}
-  status.textContent=totalSuccesses+" / "+TOTAL+" portraits chargés"+(totalSuccesses<TOTAL?" • certains portraits restent indisponibles dans le catalogue":" • prêt");renderBinder();
+  try{
+    const images={};ALL.forEach(c=>{if(c.image)images[c.id]={image:c.image,url:c.malUrl||""};});
+    localStorage.setItem("animePortraitCache_v1",JSON.stringify({savedAt:Date.now(),images:images}));
+  }catch(e){}
+  status.textContent=totalSuccesses+" / "+TOTAL+" portraits chargés"+(totalSuccesses<TOTAL?" • certains portraits sont absents ou non identifiables dans la base":" • prêt");
+  renderBinder();
 }
 document.getElementById("openRegular").addEventListener("click",openRegular);
 document.getElementById("openSpecial").addEventListener("click",openSpecial);
