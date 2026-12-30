@@ -87,6 +87,13 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
 .anime-card:hover{transform:translateY(-5px) scale(1.02);box-shadow:0 14px 30px #0007}
 .anime-card.r-common{--rarity:var(--common)}.anime-card.r-uncommon{--rarity:var(--uncommon)}.anime-card.r-epic{--rarity:var(--epic)}.anime-card.r-legendary{--rarity:var(--legendary)}
 .anime-card.r-ultra{padding:3px;background:conic-gradient(from var(--spin,0deg),#ff4a6d,#ffc64d,#68ef9c,#47cafa,#a66cff,#ff4a6d);animation:rainbow 5s linear infinite;box-shadow:0 0 15px #8f68ff55,0 8px 25px #0007}
+/* Effets spéciaux uniquement pendant la révélation */
+.reveal-slot .anime-card.r-legendary{animation:legendaryAura 1.35s ease-in-out infinite alternate;z-index:2}
+@keyframes legendaryAura{from{box-shadow:0 0 7px 2px #ffd34e66,0 0 18px 5px #ffbd2e55,0 8px 22px #0008}to{box-shadow:0 0 13px 5px #ffe58a,0 0 34px 12px #ffc52eaa,0 0 55px 18px #ffae2455,0 8px 22px #0008}}
+.reveal-slot .anime-card.r-ultra{animation:rainbow 5s linear infinite,ultraAura 1.5s ease-in-out infinite alternate;z-index:2}
+@keyframes ultraAura{from{filter:drop-shadow(0 0 5px #ff4a6d) drop-shadow(0 0 9px #47cafa);box-shadow:0 0 10px 3px #ff4a6d99,0 0 24px 8px #47cafa77,0 8px 25px #0007}to{filter:drop-shadow(0 0 9px #ffc64d) drop-shadow(0 0 13px #a66cff);box-shadow:0 0 16px 6px #ffc64daa,0 0 38px 13px #a66cffaa,0 0 58px 18px #47cafa66,0 8px 25px #0007}}
+@media(prefers-reduced-motion:reduce){.reveal-slot .anime-card.r-legendary,.reveal-slot .anime-card.r-ultra{animation:none}}
+
 @keyframes rainbow{to{filter:hue-rotate(360deg)}}
 .card-inner{height:100%;border-radius:11px;overflow:hidden;position:relative;background:linear-gradient(160deg,#232a3d,#111625);padding:8px;min-height:225px;display:flex;flex-direction:column}
 .card-name{font-size:12px;line-height:1.2;text-align:center;font-weight:900;min-height:29px;display:grid;place-items:center;padding:1px 3px 6px}
@@ -815,6 +822,36 @@ function positionRevealStack(activeIndex){
     slot.style.transform="none";
   });
 }
+// Petit jingle original synthétisé, déclenché seulement sur une carte spéciale.
+let rarityAudioContext=null;
+function playRarityJingle(rank){
+  try{
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx)return;
+    rarityAudioContext=rarityAudioContext||new AudioCtx();
+    const ctx=rarityAudioContext;
+    if(ctx.state==="suspended")ctx.resume();
+    const now=ctx.currentTime;
+    const notes=rank===4?[523.25,659.25,783.99,1046.5,1318.51]:[659.25,783.99,987.77];
+    notes.forEach(function(freq,i){
+      const start=now+i*(rank===4?0.105:0.13);
+      const osc=ctx.createOscillator(),gain=ctx.createGain();
+      const shimmer=ctx.createOscillator(),shimmerGain=ctx.createGain();
+      osc.type=rank===4?"triangle":"sine";
+      osc.frequency.setValueAtTime(freq,start);
+      gain.gain.setValueAtTime(0.0001,start);
+      gain.gain.exponentialRampToValueAtTime(rank===4?0.105:0.085,start+0.018);
+      gain.gain.exponentialRampToValueAtTime(0.0001,start+(rank===4?0.34:0.29));
+      shimmer.type="sine";shimmer.frequency.setValueAtTime(freq*2.01,start);
+      shimmerGain.gain.setValueAtTime(0.0001,start);
+      shimmerGain.gain.exponentialRampToValueAtTime(0.018,start+0.02);
+      shimmerGain.gain.exponentialRampToValueAtTime(0.0001,start+0.19);
+      osc.connect(gain);gain.connect(ctx.destination);
+      shimmer.connect(shimmerGain);shimmerGain.connect(ctx.destination);
+      osc.start(start);osc.stop(start+0.36);shimmer.start(start);shimmer.stop(start+0.2);
+    });
+  }catch(e){}
+}
 function revealCardAt(index){
   const nextIndex=revealedCardFlags.indexOf(false);
   if(index<0||index>=currentPack.length||revealedCardFlags[index]||index!==nextIndex)return;
@@ -831,6 +868,7 @@ function revealCardAt(index){
     }
   }
   x.card=card;
+  if(card&&card.rarity>=3)playRarityJingle(card.rarity);
   x.isSkipped=!card;
   if(card){
     packLastRarity=card.rarity;
