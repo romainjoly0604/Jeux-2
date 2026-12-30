@@ -38,6 +38,7 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
 .timer-caption{text-align:center;color:#aab4ca;font-size:12px}
 .pack-btn{width:100%;border:0;border-radius:13px;padding:14px 18px;margin-top:17px;font-weight:900;color:#111426;background:linear-gradient(110deg,#f6d16e,#f39d54);box-shadow:0 8px 26px #e6ad4d30;transition:transform .18s,filter .18s}
 .pack-btn:not(:disabled):hover{transform:translateY(-2px);filter:brightness(1.08)}
+.bulk-open-btn{width:100%;margin-top:9px;padding:12px;border:1px solid #d7b85f;border-radius:12px;background:linear-gradient(110deg,#5a4520,#9a7431);color:#fff1c2;font-weight:950;box-shadow:0 7px 22px #d5a84322}.bulk-open-btn[hidden]{display:none}
 .special-btn{width:100%;margin-top:9px;padding:11px;border-radius:12px;border:1px solid #a68aff;background:#30235a;color:#e3d8ff;font-weight:850}
 .special-btn:not(:disabled):hover{background:#453276}
 .reward-note{font-size:11px;color:#a9b5cf;text-align:center;margin-top:11px;min-height:16px}
@@ -82,7 +83,7 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
 .rarity-heading{display:flex;align-items:center;gap:9px;margin:0 0 12px;color:#d9e0ef;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
 .rarity-heading:after{content:"";height:1px;background:#283149;flex:1}
 .rarity-dot{width:9px;height:9px;border-radius:3px;background:var(--rarity)}
-.card-preview-backdrop{display:none;position:fixed;inset:0;z-index:60;background:#050711eF;backdrop-filter:blur(9px);padding:20px;align-items:center;justify-content:center;overflow:auto}.card-preview-backdrop.open{display:flex}.card-preview-panel{position:relative;width:min(390px,92vw);padding:24px 22px 18px;border:1px solid #59617b;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#303957,#111522 72%);box-shadow:0 25px 90px #000c;animation:previewPop .2s ease-out}@keyframes previewPop{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}.card-preview-close{position:absolute;right:9px;top:8px;z-index:5;width:34px;height:34px;border:1px solid #59617b;border-radius:50%;background:#151c2d;color:white;font-size:23px;line-height:1}#cardPreviewContent{display:flex;justify-content:center;padding-top:20px}#cardPreviewContent .anime-card{width:min(290px,78vw);padding:5px;border-radius:18px;transform:none;box-shadow:0 14px 45px #0009}#cardPreviewContent .card-inner{padding:10px;border-radius:13px;min-height:410px}#cardPreviewContent .card-name{font-size:19px;min-height:48px;padding:4px 5px 10px}#cardPreviewContent .card-photo,#cardPreviewContent .card-photo-placeholder{height:300px;border-radius:10px}#cardPreviewContent .card-footer{padding-top:12px;gap:6px}#cardPreviewContent .card-rarity{font-size:12px}#cardPreviewContent .card-universe{font-size:11px}#cardPreviewContent .card-badge{font-size:11px;padding:6px 9px}
+.bulk-modal-backdrop{display:none;position:fixed;inset:0;z-index:35;background:#050711f2;backdrop-filter:blur(10px);padding:18px;overflow:auto;align-items:flex-start;justify-content:center}.bulk-modal-backdrop.open{display:flex}.bulk-modal{width:min(1200px,100%);margin:auto;border:1px solid #75633c;border-radius:22px;padding:20px;background:radial-gradient(ellipse at 50% 0%,#3b3020,#111522 65%);box-shadow:0 25px 100px #000b}.bulk-modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.bulk-modal-head h2{margin:0;font-size:21px}.bulk-modal-head p{margin:5px 0 0;color:#b9b2a1;font-size:12px}.bulk-pouch-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;margin:20px 0}.bulk-pouch{position:relative;min-width:0;height:205px;border:1px solid #d5bd79;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 50% 25%,#31558b,#172d55 55%,#101a37);box-shadow:0 10px 24px #0007;transition:transform .35s,opacity .35s}.bulk-pouch:before{content:"";position:absolute;inset:7px;border:1px solid #e8d49b88;border-radius:7px;pointer-events:none}.bulk-pouch strong{position:absolute;inset:50px 5px 25px;display:grid;place-items:center;text-align:center;color:#8ce4ff;text-shadow:0 2px 12px #65cfff88;font-size:clamp(15px,2vw,24px);letter-spacing:.04em}.bulk-pouch small{position:absolute;bottom:15px;left:0;right:0;text-align:center;color:#f5e4b7;font-size:8px;letter-spacing:.13em}.bulk-pouch-seal{position:absolute;z-index:2;top:0;left:0;right:0;height:19px;background:repeating-linear-gradient(90deg,#d9c17b 0 3px,#8d7442 3px 5px);border-bottom:1px solid #f4e3a9;display:grid;place-items:center;color:#342b18;font-weight:950;cursor:ns-resize;touch-action:none;user-select:none}.bulk-pouch.torn{transform:translateY(25px) rotate(5deg) scale(.86);opacity:.2;pointer-events:none}.bulk-pouch.torn:after{content:"✓ OUVERT";position:absolute;inset:0;display:grid;place-items:center;background:#101522dd;color:#9af0c4;font-weight:950;font-size:13px;letter-spacing:.12em}.bulk-reveal-btn{display:block;width:100%;padding:14px;border:1px solid #e6c45f;border-radius:12px;background:linear-gradient(100deg,#f6d16e,#e9a34f);color:#211a0d;font-weight:1000}.bulk-reveal-btn:disabled{opacity:.4}.bulk-progress{text-align:center;color:#c7c0ad;font-size:12px;margin:0 0 12px}.bulk-results{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:18px;max-height:65vh;overflow:auto;padding:3px}.bulk-results[hidden]{display:none}.bulk-results .card-inner{min-height:180px;padding:6px}.bulk-results .card-name{font-size:10px;min-height:26px}.bulk-results .card-photo,.bulk-results .card-photo-placeholder{height:105px}.bulk-results .card-footer{padding-top:5px}.bulk-results .card-rarity,.bulk-results .card-universe{font-size:8px}.bulk-close{border:1px solid #414a63;background:#1a2132;color:#fff;border-radius:10px;width:37px;height:37px;font-size:19px}@media(max-width:700px){.bulk-pouch-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.bulk-pouch{height:170px}.bulk-results{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}\n.card-preview-backdrop{display:none;position:fixed;inset:0;z-index:60;background:#050711eF;backdrop-filter:blur(9px);padding:20px;align-items:center;justify-content:center;overflow:auto}.card-preview-backdrop.open{display:flex}.card-preview-panel{position:relative;width:min(390px,92vw);padding:24px 22px 18px;border:1px solid #59617b;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#303957,#111522 72%);box-shadow:0 25px 90px #000c;animation:previewPop .2s ease-out}@keyframes previewPop{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}.card-preview-close{position:absolute;right:9px;top:8px;z-index:5;width:34px;height:34px;border:1px solid #59617b;border-radius:50%;background:#151c2d;color:white;font-size:23px;line-height:1}#cardPreviewContent{display:flex;justify-content:center;padding-top:20px}#cardPreviewContent .anime-card{width:min(290px,78vw);padding:5px;border-radius:18px;transform:none;box-shadow:0 14px 45px #0009}#cardPreviewContent .card-inner{padding:10px;border-radius:13px;min-height:410px}#cardPreviewContent .card-name{font-size:19px;min-height:48px;padding:4px 5px 10px}#cardPreviewContent .card-photo,#cardPreviewContent .card-photo-placeholder{height:300px;border-radius:10px}#cardPreviewContent .card-footer{padding-top:12px;gap:6px}#cardPreviewContent .card-rarity{font-size:12px}#cardPreviewContent .card-universe{font-size:11px}#cardPreviewContent .card-badge{font-size:11px;padding:6px 9px}
 .card-preview-hint{text-align:center;color:#aab5ce;font-size:11px;margin:14px 0 0}
 .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px}
 .anime-card{--rarity:var(--common);position:relative;min-width:0;border-radius:14px;padding:3px;background:var(--rarity);box-shadow:0 8px 22px #0003;transition:transform .18s,box-shadow .18s;isolation:isolate}
@@ -230,6 +231,7 @@ body:before{background-image:none!important;opacity:1!important}
         <div class="timer" id="timer">00:30</div>
         <div class="timer-caption" id="timerCaption">Le prochain booster arrive bientôt</div>
         <button class="pack-btn" id="openRegular" disabled>OUVRIR UN BOOSTER</button>
+        <button class="bulk-open-btn" id="openTenRegular" hidden>✦ OUVRIR 10 BOOSTERS À LA FOIS ✦</button>
         <button class="special-btn" id="openSpecial" hidden>✧ OUVRIR LE BOOSTER ULTRA ✧</button>
         <div class="reward-note" id="rewardNote">10 cartes par booster • stock maximum : 10 boosters</div>
         <div class="api-status" id="apiStatus">Préparation des portraits des personnages…</div>
@@ -298,6 +300,7 @@ body:before{background-image:none!important;opacity:1!important}
     <div class="modal-bottom"><p id="completionMessage">Tes nouvelles cartes ont été ajoutées à ton classeur.</p><div class="modal-actions"><button class="modal-reveal-all" id="revealAllButton" type="button" onclick="revealAllCards()">RÉVÉLER TOUTES LES CARTES</button><button class="modal-done" id="modalDone">CONTINUER</button></div></div>
   </div>
 </div>
+<div class="bulk-modal-backdrop" id="bulkModal" role="dialog" aria-modal="true" aria-labelledby="bulkModalTitle"><div class="bulk-modal"><div class="bulk-modal-head"><div><h2 id="bulkModalTitle">Tes 10 boosters</h2><p id="bulkModalSubtitle">Déchire les 10 sachets en faisant glisser chaque languette vers le haut.</p></div><button class="bulk-close" id="bulkClose" aria-label="Fermer">×</button></div><div class="bulk-progress" id="bulkProgress">0 / 10 boosters ouverts</div><div class="bulk-pouch-grid" id="bulkPouchGrid"></div><button class="bulk-reveal-btn" id="bulkRevealAll" disabled>RÉVÉLER TOUTES LES CARTES</button><div class="bulk-results" id="bulkResults" hidden></div></div></div>
 <div class="card-preview-backdrop" id="cardPreview" role="dialog" aria-modal="true" aria-label="Aperçu de la carte"><div class="card-preview-panel"><button class="card-preview-close" id="cardPreviewClose" aria-label="Fermer">×</button><div id="cardPreviewContent"></div><p class="card-preview-hint">Clique en dehors de la carte ou sur × pour fermer</p></div></div>
 <div class="toast" id="toast"></div>
 
@@ -656,6 +659,7 @@ function syncTimer(){
   document.getElementById("timerCaption").textContent=full?"Stock plein • ouvre un booster pour reprendre la recharge":(totalBoosterStock()>0?"Tes boosters t'attendent !":"Le prochain booster arrive bientôt");
   document.getElementById("openRegular").disabled=state.readyPacks<1;
   document.getElementById("openRegular").textContent="OUVRIR UN BOOSTER ("+state.readyPacks+")";
+  const bulkButton=document.getElementById("openTenRegular");bulkButton.hidden=state.readyPacks<10;bulkButton.disabled=state.readyPacks<10;
   const special=document.getElementById("openSpecial");
   special.hidden=state.specialPacks<1;
   special.textContent="✧ OUVRIR LE BOOSTER ULTRA ("+state.specialPacks+") ✧";
@@ -801,7 +805,7 @@ function renderHistory(){
   const root=document.getElementById("historyList");
   if(!state.history.length){root.innerHTML='<div class="empty-history">Tu n\'as pas encore ouvert de booster.</div>';return;}
   root.innerHTML=state.history.map(function(h){
-    const type=h.type==="ultra"?"Booster ultra légendaire":"Booster classique";
+    const type=h.type==="ultra"?"Booster ultra légendaire":(h.type==="bulk"?"Ouverture de 10 boosters (100 cartes)":"Booster classique");
     return '<div class="history-item"><div><strong>'+type+'</strong><br><small>'+h.at+'</small></div><div style="text-align:right"><strong>'+h.newCount+' nouvelle'+(h.newCount>1?"s":"")+' carte'+(h.newCount>1?"s":"")+'</strong><br><small>'+h.ultraCount+' ultra légendaire'+(h.ultraCount>1?"s":"")+'</small></div></div>';
   }).join("");
 }
@@ -1047,6 +1051,102 @@ function bindPackTear(){
 }
 bindPackTear();
 
+let bulkPacks=[];
+let bulkTornCount=0;
+let bulkBeforeCompleted=[];
+function openTenRegular(){
+  try{
+    syncTimer();
+    if(state.readyPacks<10){showToast("Il te faut 10 boosters classiques pour les ouvrir ensemble.");return;}
+    const packs=[];
+    for(let i=0;i<10;i++){
+      const cards=makeRegularPack();
+      if(!cards||!cards.length){showToast("Impossible de préparer les 10 boosters.");return;}
+      packs.push(cards);
+    }
+    state.readyPacks-=10;
+    save();syncTimer();
+    bulkPacks=packs;bulkTornCount=0;bulkBeforeCompleted=completedIds();
+    const grid=document.getElementById("bulkPouchGrid");
+    grid.innerHTML=packs.map((p,i)=>'<div class="bulk-pouch" data-bulk-index="'+i+'"><div class="bulk-pouch-seal" data-bulk-seal="'+i+'">↟</div><strong>ANIME<br>CARDS</strong><small>BOOSTER '+(i+1)+' • 10 CARTES</small></div>').join("");
+    document.getElementById("bulkProgress").textContent="0 / 10 boosters ouverts";
+    document.getElementById("bulkModalSubtitle").textContent="Déchire les 10 sachets en faisant glisser chaque languette vers le haut.";
+    document.getElementById("bulkRevealAll").disabled=true;
+    document.getElementById("bulkRevealAll").hidden=false;
+    document.getElementById("bulkResults").hidden=true;
+    document.getElementById("bulkResults").innerHTML="";
+    document.getElementById("bulkModal").classList.add("open");
+  }catch(error){console.error(error);showToast("Une erreur a empêché l'ouverture des 10 boosters.");}
+}
+function markBulkPouchTorn(index){
+  const pouch=document.querySelector('.bulk-pouch[data-bulk-index="'+index+'"]');
+  if(!pouch||pouch.classList.contains("torn"))return;
+  pouch.classList.add("torn");bulkTornCount++;
+  document.getElementById("bulkProgress").textContent=bulkTornCount+" / 10 boosters ouverts";
+  if(bulkTornCount===10)document.getElementById("bulkRevealAll").disabled=false;
+}
+function bindBulkPouchTears(){
+  const grid=document.getElementById("bulkPouchGrid");
+  let active=null,startY=0;
+  grid.addEventListener("pointerdown",function(e){
+    const seal=e.target.closest(".bulk-pouch-seal");if(!seal)return;
+    active=Number(seal.dataset.bulkSeal);startY=e.clientY;
+    if(seal.setPointerCapture)seal.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  grid.addEventListener("pointermove",function(e){
+    if(active===null)return;
+    if(startY-e.clientY>38){markBulkPouchTorn(active);active=null;}
+  });
+  grid.addEventListener("pointerup",function(){active=null;});
+  grid.addEventListener("pointercancel",function(){active=null;});
+}
+function revealAllBulkCards(){
+  if(bulkTornCount!==10)return;
+  const results=document.getElementById("bulkResults");
+  let newCount=0,ultraCount=0,total=0;
+  const cardsHtml=[];
+  bulkPacks.forEach(function(pack){
+    pack.forEach(function(card){
+      if(!card)return;
+      const previous=state.counts[card.id]||0;
+      const isNew=previous===0;
+      const count=previous+1;
+      state.counts[card.id]=count;
+      if(isNew){newCount++;if(state.newIds.indexOf(card.id)<0)state.newIds.push(card.id);}
+      if(card.rarity===4)ultraCount++;
+      total++;
+      cardsHtml.push(cardMarkup(card,{count:count,isNew:isNew}));
+    });
+  });
+  const after=completedIds();
+  const newCompletions=after.filter(id=>bulkBeforeCompleted.indexOf(id)<0&&state.rewards.indexOf(id)<0);
+  newCompletions.forEach(function(id){
+    state.rewards.push(id);
+    if(SERIES.some(s=>after.indexOf(s.id)<0)){
+      if(totalBoosterStock()<10)state.specialPacks++;
+      else state.pendingSpecialPacks=(state.pendingSpecialPacks||0)+1;
+    }
+  });
+  state.history.unshift({type:"bulk",at:new Date().toLocaleString("fr-FR"),newCount:newCount,ultraCount:ultraCount});
+  state.history=state.history.slice(0,30);
+  save();renderAll();
+  results.innerHTML=cardsHtml.join("");results.hidden=false;
+  document.getElementById("bulkPouchGrid").hidden=true;
+  document.getElementById("bulkProgress").textContent="100 cartes révélées • "+newCount+" nouveaux personnages";
+  document.getElementById("bulkRevealAll").hidden=true;
+  document.getElementById("bulkModalSubtitle").textContent="Les 100 cartes de tes 10 boosters sont ajoutées à ton classeur !";
+  if(newCompletions.length)showToast("Bravo ! Tu as complété "+newCompletions.map(id=>SERIES.find(s=>s.id===id).name).join(" et ")+" !");
+}
+function closeBulkModal(){
+  if(bulkTornCount!==10||document.getElementById("bulkResults").hidden){showToast("Ouvre les 10 sachets puis révèle toutes les cartes avant de fermer.");return;}
+  document.getElementById("bulkModal").classList.remove("open");
+  document.getElementById("bulkPouchGrid").hidden=false;
+}
+bindBulkPouchTears();
+document.getElementById("openTenRegular").addEventListener("click",openTenRegular);
+document.getElementById("bulkRevealAll").addEventListener("click",revealAllBulkCards);
+document.getElementById("bulkClose").addEventListener("click",closeBulkModal);
 function closeReveal(){
   if(currentPack.length && !packFinalized){
     showToast("Découvre les 10 cartes avant de fermer ce booster.");
