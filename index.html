@@ -109,6 +109,7 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
 .legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .legend span{display:inline-flex;align-items:center;gap:6px;color:#aeb8cd;font-size:10px}
 .legend i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.ultra-rarity-icon{display:inline-block;width:10px;height:10px;flex:0 0 10px;border-radius:50%;background:conic-gradient(#ff4a6d,#ffc64d,#68ef9c,#47cafa,#a66cff,#ff4a6d);border:1px solid #09090b;box-shadow:inset 0 0 0 2px #09090b,0 0 5px #000;vertical-align:middle}
 .history{display:grid;gap:8px}
 .history-item{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;background:#121827;border:1px solid #28334b;border-radius:11px;color:#c3cce0;font-size:12px}
 .history-item small{color:#8592ac}
@@ -204,7 +205,7 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
       <span><i style="--c:var(--uncommon)"></i>Peu commun</span>
       <span><i style="--c:var(--epic)"></i>Épique</span>
       <span><i style="--c:var(--legendary)"></i>Légendaire</span>
-      <span><i style="--c:#b88cff"></i>Ultra légendaire</span>
+      <span><i class="ultra-rarity-icon"></i>Ultra légendaire</span>
     </div>
   </section>
 
@@ -219,7 +220,7 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
     <div class="series-banner"><div><div class="series-title"><span style="color:var(--uncommon)">●</span> Peu commun</div><div class="series-meta">16 % de chances d’obtention</div></div></div>
     <div class="series-banner"><div><div class="series-title"><span style="color:var(--epic)">●</span> Épique</div><div class="series-meta">3,6 % de chances d’obtention</div></div></div>
     <div class="series-banner"><div><div class="series-title"><span style="color:var(--legendary)">●</span> Légendaire</div><div class="series-meta">0,38 % de chances d’obtention</div></div></div>
-    <div class="series-banner"><div><div class="series-title"><span style="color:#b88cff">●</span> Ultra légendaire</div><div class="series-meta">0,02 % de chances d’obtention</div></div></div>
+    <div class="series-banner"><div><div class="series-title"><span class="ultra-rarity-icon"></span> Ultra légendaire</div><div class="series-meta">0,02 % de chances d’obtention</div></div></div>
     <p class="series-meta" style="margin-top:14px">Ces pourcentages correspondent au tirage initial de rareté. Les cartes sont ensuite rangées dans l’ordre croissant de rareté dans chaque booster.</p>
   </section>
 
