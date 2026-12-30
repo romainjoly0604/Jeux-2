@@ -185,7 +185,7 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
   <nav class="tabs" aria-label="Navigation du jeu">
     <button class="tab active" data-view="binder">📚 CLASSEUR</button>
     <button class="tab" data-view="history">✦ HISTORIQUE</button>
-    <button class="tab" data-view="rules">ⓘ RÈGLES</button>
+    <button class="tab" data-view="percentages">％ POURCENTAGE D’OBTENTION</button>
   </nav>
 
   <section class="view active" id="view-binder">
@@ -213,14 +213,14 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
     <div class="history" id="historyList"><div class="empty-history">Tu n'as pas encore ouvert de booster.</div></div>
   </section>
 
-  <section class="view" id="view-rules">
-    <div class="section-head"><div><h2>Comment jouer</h2><p>Les règles de ta collection Anime Cards.</p></div></div>
-    <div class="series-banner"><div><div class="series-title">⏱️ Un booster toutes les 30 secondes</div><div class="series-meta">Le temps continue de s'écouler même lorsque tu fermes la page. Tu peux conserver au maximum 10 boosters en tout.</div></div></div>
-    <div class="series-banner"><div><div class="series-title">🖱️ Découvre les cartes une par une</div><div class="series-meta">La première carte apparaît directement. Clique dessus pour la faire sortir de l’écran et découvrir la carte placée juste dessous. Chaque carte rejoint ton classeur lorsqu’elle apparaît.</div></div></div>
-    <div class="series-banner"><div><div class="series-title">📈 Des cartes de plus en plus rares</div><div class="series-meta">Dans un même booster, une carte ne peut jamais être moins rare que la carte précédente.</div></div></div>
-    <div class="series-banner"><div><div class="series-title">🎨 Cinq niveaux de rareté</div><div class="series-meta">Commun (gris) → Peu commun (bleu) → Épique (violet) → Légendaire (jaune) → Ultra légendaire (noir aux reflets arc-en-ciel).</div></div></div>
-    <div class="series-banner"><div><div class="series-title">🏆 Complète un animé</div><div class="series-meta">Quand tu possèdes tous les personnages d'un univers, tu gagnes un booster spécial composé uniquement de cartes ultra légendaires. Les boosters normaux ne donnent ensuite plus de cartes de cet univers.</div></div></div>
-    <div class="series-banner"><div><div class="series-title">🔁 Les doublons sont gardés</div><div class="series-meta">Chaque exemplaire est comptabilisé. Un badge x2, x3, x4… apparaît sur la carte.</div></div></div>
+  <section class="view" id="view-percentages">
+    <div class="section-head"><div><h2>Pourcentage d’obtention</h2><p>Les chances de tirage de chaque rareté dans les boosters normaux.</p></div></div>
+    <div class="series-banner"><div><div class="series-title"><span style="color:var(--common)">●</span> Commun</div><div class="series-meta">80 % de chances d’obtention</div></div></div>
+    <div class="series-banner"><div><div class="series-title"><span style="color:var(--uncommon)">●</span> Peu commun</div><div class="series-meta">16 % de chances d’obtention</div></div></div>
+    <div class="series-banner"><div><div class="series-title"><span style="color:var(--epic)">●</span> Épique</div><div class="series-meta">3,6 % de chances d’obtention</div></div></div>
+    <div class="series-banner"><div><div class="series-title"><span style="color:var(--legendary)">●</span> Légendaire</div><div class="series-meta">0,38 % de chances d’obtention</div></div></div>
+    <div class="series-banner"><div><div class="series-title"><span style="color:#b88cff">●</span> Ultra légendaire</div><div class="series-meta">0,02 % de chances d’obtention</div></div></div>
+    <p class="series-meta" style="margin-top:14px">Ces pourcentages correspondent au tirage initial de rareté. Les cartes sont ensuite rangées dans l’ordre croissant de rareté dans chaque booster.</p>
   </section>
 
   <div class="footer-note">Les portraits proviennent du catalogue public Tenrai / MyAnimeList. La progression est sauvegardée sur cet appareil.</div>
