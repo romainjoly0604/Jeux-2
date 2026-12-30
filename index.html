@@ -82,6 +82,8 @@ h1{font-size:clamp(28px,4vw,47px);line-height:1.03;margin:10px 0 12px;letter-spa
 .rarity-heading{display:flex;align-items:center;gap:9px;margin:0 0 12px;color:#d9e0ef;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
 .rarity-heading:after{content:"";height:1px;background:#283149;flex:1}
 .rarity-dot{width:9px;height:9px;border-radius:3px;background:var(--rarity)}
+.card-preview-backdrop{display:none;position:fixed;inset:0;z-index:60;background:#050711eF;backdrop-filter:blur(9px);padding:20px;align-items:center;justify-content:center;overflow:auto}.card-preview-backdrop.open{display:flex}.card-preview-panel{position:relative;width:min(390px,92vw);padding:24px 22px 18px;border:1px solid #59617b;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#303957,#111522 72%);box-shadow:0 25px 90px #000c;animation:previewPop .2s ease-out}@keyframes previewPop{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}.card-preview-close{position:absolute;right:9px;top:8px;z-index:5;width:34px;height:34px;border:1px solid #59617b;border-radius:50%;background:#151c2d;color:white;font-size:23px;line-height:1}#cardPreviewContent{display:flex;justify-content:center;padding-top:20px}#cardPreviewContent .anime-card{width:min(290px,78vw);padding:5px;border-radius:18px;transform:none;box-shadow:0 14px 45px #0009}#cardPreviewContent .card-inner{padding:10px;border-radius:13px;min-height:410px}#cardPreviewContent .card-name{font-size:19px;min-height:48px;padding:4px 5px 10px}#cardPreviewContent .card-photo,#cardPreviewContent .card-photo-placeholder{height:300px;border-radius:10px}#cardPreviewContent .card-footer{padding-top:12px;gap:6px}#cardPreviewContent .card-rarity{font-size:12px}#cardPreviewContent .card-universe{font-size:11px}#cardPreviewContent .card-badge{font-size:11px;padding:6px 9px}
+.card-preview-hint{text-align:center;color:#aab5ce;font-size:11px;margin:14px 0 0}
 .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px}
 .anime-card{--rarity:var(--common);position:relative;min-width:0;border-radius:14px;padding:3px;background:var(--rarity);box-shadow:0 8px 22px #0003;transition:transform .18s,box-shadow .18s;isolation:isolate}
 .anime-card:hover{transform:translateY(-5px) scale(1.02);box-shadow:0 14px 30px #0007}
@@ -296,6 +298,7 @@ body:before{background-image:none!important;opacity:1!important}
     <div class="modal-bottom"><p id="completionMessage">Tes nouvelles cartes ont été ajoutées à ton classeur.</p><button class="modal-done" id="modalDone">CONTINUER</button></div>
   </div>
 </div>
+<div class="card-preview-backdrop" id="cardPreview" role="dialog" aria-modal="true" aria-label="Aperçu de la carte"><div class="card-preview-panel"><button class="card-preview-close" id="cardPreviewClose" aria-label="Fermer">×</button><div id="cardPreviewContent"></div><p class="card-preview-hint">Clique en dehors de la carte ou sur × pour fermer</p></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -753,7 +756,7 @@ function cardMarkup(c,opts){
   else if(count>1){badge='<span class="card-badge count">x'+count+'</span>';}
   let picture=c.image?'<img class="card-photo" src="'+escapeAttr(c.image)+'" alt="'+escapeAttr(c.name)+'" data-character-id="'+escapeAttr(c.id)+'" loading="lazy" referrerpolicy="no-referrer" onerror="window.retryPortrait(this)">':'<div class="card-photo-placeholder"><strong>'+escapeHtml(c.name.split(" ").map(x=>x[0]).slice(0,2).join(""))+'</strong><span>PORTRAIT</span></div>';
   if(locked){return '<div class="anime-card card-locked"><div class="card-inner"><div class="lock-symbol">✦</div><div class="locked-name">Personnage verrouillé</div><div class="locked-meta">'+rarity.name.toUpperCase()+'</div></div></div>';}
-  return '<div class="anime-card r-'+rarity.key+'">'+badge+'<div class="card-inner"><div class="card-name">'+escapeHtml(c.name)+'</div>'+picture+'<div class="card-footer"><div class="card-rarity">'+rarity.name+'</div><div class="card-universe">'+escapeHtml(SERIES.find(s=>s.id===c.series).name)+'</div></div></div></div>';
+  return '<div class="anime-card r-'+rarity.key+'" data-card-id="'+escapeAttr(c.id)+'" role="button" tabindex="0" aria-label="Agrandir '+escapeAttr(c.name)+'">'+badge+'<div class="card-inner"><div class="card-name">'+escapeHtml(c.name)+'</div>'+picture+'<div class="card-footer"><div class="card-rarity">'+rarity.name+'</div><div class="card-universe">'+escapeHtml(SERIES.find(s=>s.id===c.series).name)+'</div></div></div></div>';
 }
 function escapeHtml(t){return String(t).replace(/[&<>"']/g,function(m){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m];});}
 function escapeAttr(t){return escapeHtml(t);}
@@ -1286,6 +1289,13 @@ async function loadPortraits(){
   status.textContent=totalSuccesses+" / "+TOTAL+" portraits chargés"+(totalSuccesses<TOTAL?" • certains personnages ne sont pas trouvés dans les bases":" • prêt");
   renderBinder();
 }
+function openCardPreview(card){if(!card)return;const count=state.counts[card.id]||0;document.getElementById("cardPreviewContent").innerHTML=cardMarkup(card,{count:count,isNew:state.newIds.indexOf(card.id)>=0});document.getElementById("cardPreview").classList.add("open");document.body.style.overflow="hidden";}
+function closeCardPreview(){document.getElementById("cardPreview").classList.remove("open");document.body.style.overflow="";}
+document.getElementById("binderContent").addEventListener("click",function(e){const node=e.target.closest(".anime-card[data-card-id]");if(node)openCardPreview(ALL.find(x=>x.id===node.dataset.cardId));});
+document.getElementById("binderContent").addEventListener("keydown",function(e){if(e.key!=="Enter"&&e.key!==" ")return;const node=e.target.closest(".anime-card[data-card-id]");if(!node)return;e.preventDefault();openCardPreview(ALL.find(x=>x.id===node.dataset.cardId));});
+document.getElementById("cardPreviewClose").addEventListener("click",closeCardPreview);
+document.getElementById("cardPreview").addEventListener("click",function(e){if(e.target===this)closeCardPreview();});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&document.getElementById("cardPreview").classList.contains("open"))closeCardPreview();});
 document.getElementById("openRegular").addEventListener("click",openRegular);
 document.getElementById("openSpecial").addEventListener("click",openSpecial);
 document.getElementById("modalX").addEventListener("click",closeReveal);
