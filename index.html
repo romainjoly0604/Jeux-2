@@ -801,6 +801,34 @@ body.theme-dark .bulk-close{background:#39363f;border-color:#625363;color:#fff}
   .bulk-modal{padding:16px;border-radius:20px}
 }
 
+
+.event-btn{width:100%;margin-top:9px;padding:12px;border:1px solid #d88fb4;border-radius:12px;background:linear-gradient(110deg,#5b2947,#a65c83);color:#fff0f7;font-weight:900;box-shadow:0 7px 22px #d98ab522}
+.event-btn:disabled{opacity:.55}
+.progress-feature-grid,.stats-grid,.achievement-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.progress-feature,.progress-panel{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:17px;margin:12px 0}
+.progress-feature>span{display:block;color:var(--muted);font-size:10px;letter-spacing:.13em;font-weight:900}
+.progress-feature>strong{display:block;font-size:27px;margin:8px 0}
+.progress-feature small,.progress-muted,.mission-row small,.achievement small,.stats-grid small{display:block;color:var(--muted);font-size:11px;margin-top:5px}
+.progress-panel h3{margin:0 0 12px;font-size:16px}
+.mission-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.mission-row strong,.achievement strong{font-size:12px}
+.mission-claim{border:1px solid #c88bad;background:#42263a;color:#ffe8f3;padding:9px 12px;border-radius:9px;font-size:10px;font-weight:900}
+.mission-claim:disabled{opacity:.45}
+.achievement-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.achievement{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:12px;opacity:.65}
+.achievement.unlocked{opacity:1;border-color:#c49b58;background:linear-gradient(145deg,#3b3024,#22202a)}
+.stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stats-grid>div{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:12px}
+.stats-grid strong{display:block;font-size:19px;margin-top:5px}
+.variant-badge{position:absolute;z-index:5;left:7px;top:7px;border-radius:7px;padding:4px 6px;font-size:8px;font-weight:1000;letter-spacing:.05em;box-shadow:0 2px 8px #0008}
+.variant-badge.holo{background:linear-gradient(110deg,#78eaff,#e6a8ff,#fff0a3);color:#202033}
+.variant-badge.gold{background:linear-gradient(110deg,#8e5c1a,#ffe58a,#bd8528);color:#211506}
+.variant-badge.secret{background:linear-gradient(110deg,#111,#4b286d,#e7c8ff);border:1px solid #e8cfff;color:#fff}
+.anime-card.variant-holo{background:linear-gradient(135deg,#7cecff,#d7a4ff,#fff0a3,#83e6cf);box-shadow:0 0 15px #b4eaff77,0 8px 22px #0004}
+.anime-card.variant-gold{background:linear-gradient(135deg,#8c5a19,#ffe18b,#b47b25,#fff0b4);box-shadow:0 0 18px #f4cb6277,0 8px 22px #0004}
+.anime-card.variant-secret{background:linear-gradient(135deg,#17121e,#7540a0,#f0d7ff,#17121e);box-shadow:0 0 20px #c38bff99,0 8px 22px #0004}
+@media(max-width:700px){.progress-feature-grid,.stats-grid,.achievement-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.progress-feature>strong{font-size:21px}.mission-row{align-items:flex-start}.mission-claim{padding:8px}.event-btn{font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -824,6 +852,7 @@ body.theme-dark .bulk-close{background:#39363f;border-color:#625363;color:#fff}
         <button class="pack-btn" id="openRegular" disabled>OUVRIR UN BOOSTER</button>
         <button class="bulk-open-btn" id="openTenRegular" hidden>✦ OUVRIR 10 BOOSTERS À LA FOIS ✦</button>
         <button class="special-btn" id="openSpecial" hidden>✧ OUVRIR LE BOOSTER ULTRA ✧</button>
+        <button class="event-btn" id="openEvent">🌸 BOOSTER ÉVÉNEMENTIEL DU JOUR</button>
         <div class="reward-note" id="rewardNote">10 cartes par booster • stock maximum : 10 boosters</div>
         <div class="api-status" id="apiStatus">Préparation des portraits des personnages…</div>
         <div class="progress-wrap">
@@ -837,6 +866,7 @@ body.theme-dark .bulk-close{background:#39363f;border-color:#625363;color:#fff}
   <nav class="tabs" aria-label="Navigation du jeu">
     <button class="tab active" data-view="binder">📚 CLASSEUR</button>
     <button class="tab" data-view="percentages">％ POURCENTAGE D’OBTENTION</button>
+    <button class="tab" data-view="progress">🏆 PROGRESSION</button>
   </nav>
 
   <section class="view active" id="view-binder">
@@ -857,6 +887,11 @@ body.theme-dark .bulk-close{background:#39363f;border-color:#625363;color:#fff}
       <span><i style="--c:var(--legendary)"></i>Légendaire</span>
       <span><i class="ultra-rarity-icon"></i>Ultra légendaire</span>
     </div>
+  </section>
+
+  <section class="view" id="view-progress">
+    <div class="section-head"><div><h2>Progression & récompenses</h2><p>Missions quotidiennes, succès, niveau et statistiques de ta collection.</p></div></div>
+    <div id="progressContent"></div>
   </section>
 
   <section class="view" id="view-percentages">
@@ -1167,6 +1202,7 @@ const ALL = [];
 SERIES.forEach(function(s){s.characters.forEach(function(c){ALL.push({id:s.id+"-"+c[0],name:c[1],rarity:c[2],aliases:c[3]||[],series:s.id,anime:s.name,image:"",malUrl:""});});});
 const TOTAL = ALL.length;
 const STORAGE_KEY = "animeCardArchive_v1";
+const VARIANT_ORDER={holo:1,gold:2,secret:3};
 function loadState(){
   try{
     const raw=localStorage.getItem(STORAGE_KEY);
@@ -1176,10 +1212,10 @@ function loadState(){
       let ready=Math.min(10-special,Math.max(0,Number(p.readyPacks)||0));
       if(!p.starterClaimed && ready===0 && special===0)ready=1;
       special=Math.min(special,10-ready);
-      return {counts:p.counts||{},newIds:p.newIds||[],readyPacks:ready,starterClaimed:true,nextPackAt:(ready+special)>=10?0:(p.nextPackAt||Date.now()+PERIOD),specialPacks:special,pendingSpecialPacks:Math.max(0,Number(p.pendingSpecialPacks)||0),rewards:p.rewards||[],history:p.history||[]};
+      return {counts:p.counts||{},newIds:p.newIds||[],readyPacks:ready,starterClaimed:true,nextPackAt:(ready+special)>=10?0:(p.nextPackAt||Date.now()+PERIOD),specialPacks:special,pendingSpecialPacks:Math.max(0,Number(p.pendingSpecialPacks)||0),rewards:p.rewards||[],history:p.history||[],xp:Math.max(0,Number(p.xp)||0),variants:p.variants||{},achievements:p.achievements||[],daily:p.daily||{},eventClaimDate:p.eventClaimDate||""};
     }
   }catch(e){}
-  return {counts:{},newIds:[],readyPacks:1,starterClaimed:true,nextPackAt:Date.now()+PERIOD,specialPacks:0,pendingSpecialPacks:0,rewards:[],history:[]};
+  return {counts:{},newIds:[],readyPacks:1,starterClaimed:true,nextPackAt:Date.now()+PERIOD,specialPacks:0,pendingSpecialPacks:0,rewards:[],history:[],xp:0,variants:{},achievements:[],daily:{},eventClaimDate:""};
 }
 let state=loadState();
 let activeSeries="all";
@@ -1193,6 +1229,29 @@ let packLastRarity=0;
 let toastTimer=null;
 function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){showToast("La sauvegarde locale est indisponible sur ce navigateur.");}}
 function countOwned(){return ALL.filter(c=>(state.counts[c.id]||0)>0).length;}
+
+function todayKey(){return new Date().toLocaleDateString("fr-CA");}
+function ensureDaily(){const today=todayKey();if(!state.daily||state.daily.date!==today)state.daily={date:today,boosters:0,newCards:0,legendary:0,completed:0,claimed:[]};state.daily.claimed=state.daily.claimed||[];}
+function addXP(amount){state.xp=(Number(state.xp)||0)+amount;}
+function playerLevel(){return Math.floor(Math.sqrt((Number(state.xp)||0)/100))+1;}
+function levelXP(){const level=playerLevel();return {level:level,current:state.xp-100*(level-1)*(level-1),needed:100*(2*level-1)};}
+function recordCard(card,isNew){ensureDaily();if(isNew)state.daily.newCards++;if(card.rarity>=2)state.daily.legendary++;state.variants=state.variants||{};const roll=Math.random();const variant=roll<0.0015?"secret":roll<0.014?"gold":roll<0.059?"holo":"";if(variant){state.variants[card.id]=state.variants[card.id]||[];state.variants[card.id].push(variant);}}
+const DAILY_MISSIONS=[{id:"open",title:"Ouvrir 2 boosters",target:2,reward:80,progress:d=>d.boosters},{id:"discover",title:"Découvrir 3 nouveaux personnages",target:3,reward:100,progress:d=>d.newCards},{id:"rare",title:"Obtenir 2 cartes épiques ou mieux",target:2,reward:120,progress:d=>d.legendary},{id:"complete",title:"Compléter un animé",target:1,reward:180,progress:d=>d.completed}];
+function missionProgress(m){return Math.min(m.target,m.progress(state.daily||{}));}
+function unlockedAchievements(){const owned=countOwned(),cards=totalCards(),packs=state.history.length,completed=completedIds().length;return [["first","Premier booster",packs>=1,50],["collector10","Petit collectionneur",owned>=10,100],["collector50","Collectionneur confirmé",owned>=50,250],["cards100","Cent cartes",cards>=100,150],["legend","Première carte épique",Object.keys(state.counts).some(id=>{const c=ALL.find(x=>x.id===id);return c&&c.rarity>=2&&state.counts[id]>0;}),100],["series","Premier animé terminé",completed>=1,250],["series3","Trois univers terminés",completed>=3,500],["packs25","Ouverture intensive",packs>=25,200],["level5","Niveau 5",playerLevel()>=5,300]];}
+function checkAchievements(){state.achievements=state.achievements||[];let changed=false;unlockedAchievements().forEach(a=>{if(a[2]&&!state.achievements.includes(a[0])){state.achievements.push(a[0]);addXP(a[3]);changed=true;showToast("Succès débloqué : "+a[1]+" (+"+a[3]+" XP)");}});if(changed)save();}
+function renderProgress(){
+ ensureDaily();checkAchievements();const xp=levelXP(),missions=DAILY_MISSIONS,ach=unlockedAchievements(),complete=completedIds().length,variants=Object.values(state.variants||{}).reduce((n,a)=>n+a.length,0),claimed=state.eventClaimDate===todayKey();
+ const eventButton=document.getElementById("openEvent");eventButton.disabled=claimed;eventButton.textContent=claimed?"✓ BOOSTER DU JOUR RÉCUPÉRÉ":"🌸 RÉCUPÉRER LE BOOSTER ÉVÉNEMENTIEL";
+ document.getElementById("progressContent").innerHTML=
+ '<div class="progress-feature-grid"><div class="progress-feature"><span>NIVEAU</span><strong>✦ '+xp.level+'</strong><div class="progress"><i style="width:'+(xp.current/xp.needed*100)+'%"></i></div><small>'+xp.current+' / '+xp.needed+' XP • '+state.xp+' XP au total</small></div><div class="progress-feature"><span>COLLECTION</span><strong>'+countOwned()+' / '+TOTAL+'</strong><small>'+complete+' animé(s) complété(s) • '+variants+' variantes spéciales</small></div><div class="progress-feature"><span>BOOSTERS OUVERTS</span><strong>'+state.history.length+'</strong><small>'+totalCards()+' cartes obtenues</small></div></div>'+
+ '<div class="progress-panel"><h3>🌸 Missions quotidiennes</h3><p class="progress-muted">Les missions se renouvellent chaque jour. Réclame les XP une fois l’objectif atteint.</p>'+
+ missions.map(m=>{const n=missionProgress(m),done=n>=m.target,got=state.daily.claimed.includes(m.id);return '<div class="mission-row"><div><strong>'+m.title+'</strong><small>'+n+' / '+m.target+' • Récompense : '+m.reward+' XP</small></div><button class="mission-claim" data-mission="'+m.id+'" '+(!done||got?'disabled':'')+'>'+(got?"RÉCUPÉRÉ":done?"RÉCLAMER":"EN COURS")+'</button></div>';}).join("")+
+ '</div><div class="progress-panel"><h3>🏅 Succès</h3><div class="achievement-grid">'+ach.map(a=>'<div class="achievement '+(a[2]?"unlocked":"")+'"><strong>'+(a[2]?"🏆":"🔒")+' '+a[1]+'</strong><small>'+(a[2]?"Débloqué • +"+a[3]+" XP":"À débloquer • "+a[3]+" XP")+'</small></div>').join("")+'</div></div>'+
+ '<div class="progress-panel"><h3>📊 Statistiques détaillées</h3><div class="stats-grid"><div><small>Personnages uniques</small><strong>'+countOwned()+'/'+TOTAL+'</strong></div><div><small>Cartes totales</small><strong>'+totalCards()+'</strong></div><div><small>Boosters classiques</small><strong>'+state.history.filter(h=>h.type==="regular").length+'</strong></div><div><small>Boosters ultra</small><strong>'+state.history.filter(h=>h.type==="ultra").length+'</strong></div><div><small>Ouvertures de 10 boosters</small><strong>'+state.history.filter(h=>h.type==="bulk").length+'</strong></div><div><small>Animés complétés</small><strong>'+complete+'/'+SERIES.length+'</strong></div><div><small>Variantes brillantes</small><strong>'+variants+'</strong></div><div><small>XP total</small><strong>'+state.xp+'</strong></div></div></div>';
+ document.querySelectorAll("[data-mission]").forEach(btn=>btn.addEventListener("click",function(){const m=missions.find(x=>x.id===this.dataset.mission);if(!m||state.daily.claimed.includes(m.id)||missionProgress(m)<m.target)return;state.daily.claimed.push(m.id);addXP(m.reward);save();renderAll();showToast("Mission accomplie : +"+m.reward+" XP !");}));
+}
+
 function totalCards(){return Object.keys(state.counts).reduce(function(n,id){return n+(state.counts[id]||0);},0);}
 function isComplete(seriesId){const s=SERIES.find(x=>x.id===seriesId);return s.characters.every(c=>(state.counts[seriesId+"-"+c[0]]||0)>0);}
 function completedIds(){return SERIES.filter(s=>isComplete(s.id)).map(s=>s.id);}
@@ -1801,11 +1860,12 @@ function openSpecial(){
     showToast("Une erreur a empêché l'ouverture du booster ultra.");
   }
 }
-function renderAll(){updateStats();renderBinder();renderHistory();syncTimer();}
+function renderAll(){updateStats();renderBinder();renderHistory();syncTimer();renderProgress();}
 function bindTabs(){
   document.querySelectorAll(".tab").forEach(function(btn){btn.addEventListener("click",function(){
     document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===btn));
     document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id==="view-"+btn.dataset.view));
+    if(btn.dataset.view==="progress")renderProgress();
   });});
 }
 function findApiCharacter(list,c){
