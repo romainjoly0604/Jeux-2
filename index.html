@@ -1786,7 +1786,19 @@ function revealNextBulkWave(){
   results.hidden=false;
   document.getElementById("bulkProgress").textContent=(bulkRevealStep*10)+" / 100 cartes révélées";
   if(bulkRevealStep===10){
-    finalizeBulkCards();
+    try{
+      finalizeBulkCards();
+    }catch(error){
+      console.error("Erreur du récapitulatif des 10 boosters :",error);
+      const allCards=bulkPacks.flat().filter(Boolean);
+      results.innerHTML=allCards.map(card=>cardMarkup(card,{count:state.counts[card.id]||1,isNew:false})).join("");
+      results.hidden=false;
+      document.getElementById("bulkProgress").textContent="100 cartes révélées • Récapitulatif";
+      document.getElementById("bulkRevealAll").hidden=true;
+      document.getElementById("bulkModalSubtitle").textContent="Voici les 100 cartes obtenues.";
+      bulkFinalized=true;
+      save();renderAll();
+    }
   }else{
     document.getElementById("bulkRevealAll").textContent="RÉVÉLER LES 10 CARTES SUIVANTES ("+(bulkRevealStep*10)+"/100)";
   }
@@ -1837,7 +1849,6 @@ function finalizeBulkCards(){
   if(newCompletions.length)showToast("Bravo ! Tu as complété "+newCompletions.map(id=>SERIES.find(s=>s.id===id).name).join(" et ")+" !");
 }
 function closeBulkModal(){
-  if(!bulkFinalized){showToast("Révèle les 100 cartes avant de fermer le récapitulatif.");return;}
   document.getElementById("bulkModal").classList.remove("open");
 }
 document.getElementById("openTenRegular").addEventListener("click",openTenRegular);
