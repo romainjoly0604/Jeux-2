@@ -1212,10 +1212,10 @@ function loadState(){
       let ready=Math.min(10-special,Math.max(0,Number(p.readyPacks)||0));
       if(!p.starterClaimed && ready===0 && special===0)ready=1;
       special=Math.min(special,10-ready);
-      return {counts:p.counts||{},newIds:p.newIds||[],readyPacks:ready,starterClaimed:true,nextPackAt:(ready+special)>=10?0:(p.nextPackAt||Date.now()+PERIOD),specialPacks:special,pendingSpecialPacks:Math.max(0,Number(p.pendingSpecialPacks)||0),rewards:p.rewards||[],history:p.history||[],xp:Math.max(0,Number(p.xp)||0),variants:p.variants||{},achievements:p.achievements||[],daily:p.daily||{},eventClaimDate:p.eventClaimDate||""};
+      return {counts:p.counts||{},newIds:p.newIds||[],readyPacks:ready,starterClaimed:true,nextPackAt:(ready+special)>=10?0:(p.nextPackAt||Date.now()+PERIOD),specialPacks:special,pendingSpecialPacks:Math.max(0,Number(p.pendingSpecialPacks)||0),rewards:p.rewards||[],history:p.history||[],xp:Math.max(0,Number(p.xp)||0),variants:p.variants||{},achievements:p.achievements||[],daily:p.daily||{},eventClaimDate:p.eventClaimDate||"",stats:p.stats||{regular:0,ultra:0,event:0,bulk:0,total:0}};
     }
   }catch(e){}
-  return {counts:{},newIds:[],readyPacks:1,starterClaimed:true,nextPackAt:Date.now()+PERIOD,specialPacks:0,pendingSpecialPacks:0,rewards:[],history:[],xp:0,variants:{},achievements:[],daily:{},eventClaimDate:""};
+  return {counts:{},newIds:[],readyPacks:1,starterClaimed:true,nextPackAt:Date.now()+PERIOD,specialPacks:0,pendingSpecialPacks:0,rewards:[],history:[],xp:0,variants:{},achievements:[],daily:{},eventClaimDate:"",stats:{regular:0,ultra:0,event:0,bulk:0,total:0}};
 }
 let state=loadState();
 let activeSeries="all";
@@ -1233,6 +1233,7 @@ function countOwned(){return ALL.filter(c=>(state.counts[c.id]||0)>0).length;}
 function todayKey(){return new Date().toLocaleDateString("fr-CA");}
 function ensureDaily(){const today=todayKey();if(!state.daily||state.daily.date!==today)state.daily={date:today,boosters:0,newCards:0,legendary:0,completed:0,claimed:[]};state.daily.claimed=state.daily.claimed||[];}
 function addXP(amount){state.xp=(Number(state.xp)||0)+amount;}
+function recordPackStat(type,amount){state.stats=state.stats||{regular:0,ultra:0,event:0,bulk:0,total:0};const key=type==="bulk"?"bulk":type==="ultra"?"ultra":type==="event"?"event":"regular";state.stats[key]=(state.stats[key]||0)+amount;state.stats.total=(state.stats.total||0)+amount;}
 function playerLevel(){return Math.floor(Math.sqrt((Number(state.xp)||0)/100))+1;}
 function levelXP(){const level=playerLevel();return {level:level,current:state.xp-100*(level-1)*(level-1),needed:100*(2*level-1)};}
 function recordCard(card,isNew){ensureDaily();if(isNew)state.daily.newCards++;if(card.rarity>=2)state.daily.legendary++;state.variants=state.variants||{};const roll=Math.random();const variant=roll<0.0015?"secret":roll<0.014?"gold":roll<0.059?"holo":"";if(variant){state.variants[card.id]=state.variants[card.id]||[];state.variants[card.id].push(variant);}}
@@ -1248,7 +1249,7 @@ function renderProgress(){
  '<div class="progress-panel"><h3>🌸 Missions quotidiennes</h3><p class="progress-muted">Les missions se renouvellent chaque jour. Réclame les XP une fois l’objectif atteint.</p>'+
  missions.map(m=>{const n=missionProgress(m),done=n>=m.target,got=state.daily.claimed.includes(m.id);return '<div class="mission-row"><div><strong>'+m.title+'</strong><small>'+n+' / '+m.target+' • Récompense : '+m.reward+' XP</small></div><button class="mission-claim" data-mission="'+m.id+'" '+(!done||got?'disabled':'')+'>'+(got?"RÉCUPÉRÉ":done?"RÉCLAMER":"EN COURS")+'</button></div>';}).join("")+
  '</div><div class="progress-panel"><h3>🏅 Succès</h3><div class="achievement-grid">'+ach.map(a=>'<div class="achievement '+(a[2]?"unlocked":"")+'"><strong>'+(a[2]?"🏆":"🔒")+' '+a[1]+'</strong><small>'+(a[2]?"Débloqué • +"+a[3]+" XP":"À débloquer • "+a[3]+" XP")+'</small></div>').join("")+'</div></div>'+
- '<div class="progress-panel"><h3>📊 Statistiques détaillées</h3><div class="stats-grid"><div><small>Personnages uniques</small><strong>'+countOwned()+'/'+TOTAL+'</strong></div><div><small>Cartes totales</small><strong>'+totalCards()+'</strong></div><div><small>Boosters classiques</small><strong>'+state.history.filter(h=>h.type==="regular").length+'</strong></div><div><small>Boosters ultra</small><strong>'+state.history.filter(h=>h.type==="ultra").length+'</strong></div><div><small>Ouvertures de 10 boosters</small><strong>'+state.history.filter(h=>h.type==="bulk").length+'</strong></div><div><small>Animés complétés</small><strong>'+complete+'/'+SERIES.length+'</strong></div><div><small>Variantes brillantes</small><strong>'+variants+'</strong></div><div><small>XP total</small><strong>'+state.xp+'</strong></div></div></div>';
+ '<div class="progress-panel"><h3>📊 Statistiques détaillées</h3><div class="stats-grid"><div><small>Personnages uniques</small><strong>'+countOwned()+'/'+TOTAL+'</strong></div><div><small>Cartes totales</small><strong>'+totalCards()+'</strong></div><div><small>Boosters classiques</small><strong>'+(state.stats.regular||0)+'</strong></div><div><small>Boosters ultra</small><strong>'+(state.stats.ultra||0)+'</strong></div><div><small>Boosters événementiels</small><strong>'+(state.stats.event||0)+'</strong></div><div><small>Animés complétés</small><strong>'+complete+'/'+SERIES.length+'</strong></div><div><small>Variantes brillantes</small><strong>'+variants+'</strong></div><div><small>XP total</small><strong>'+state.xp+'</strong></div></div></div>';
  document.querySelectorAll("[data-mission]").forEach(btn=>btn.addEventListener("click",function(){const m=missions.find(x=>x.id===this.dataset.mission);if(!m||state.daily.claimed.includes(m.id)||missionProgress(m)<m.target)return;state.daily.claimed.push(m.id);addXP(m.reward);save();renderAll();showToast("Mission accomplie : +"+m.reward+" XP !");}));
 }
 
@@ -1375,7 +1376,7 @@ function finalizeCurrentPack(){
       else state.pendingSpecialPacks=(state.pendingSpecialPacks||0)+1;
     }
   });
-  ensureDaily();state.daily.boosters++;state.daily.completed+=newCompletions.length;addXP(packType==="event"?65:packType==="ultra"?45:25);
+  ensureDaily();state.daily.boosters++;state.daily.completed+=newCompletions.length;recordPackStat(packType,1);addXP(packType==="event"?65:packType==="ultra"?45:25);
   const now=new Date();
   const newCount=currentPack.filter(x=>x.isNew).length;
   const ultraCount=currentPack.filter(x=>x.card&&x.card.rarity===4).length;
@@ -1790,7 +1791,7 @@ function finalizeBulkCards(){
       displayCards.push({card:card,count:count,isNew:isNew});
     });
   });
-  ensureDaily();state.daily.boosters+=10;addXP(250);
+  ensureDaily();state.daily.boosters+=10;recordPackStat("bulk",10);addXP(250);
   const after=completedIds();
   const newCompletions=after.filter(id=>bulkBeforeCompleted.indexOf(id)<0&&state.rewards.indexOf(id)<0);
   state.daily.completed+=newCompletions.length;
