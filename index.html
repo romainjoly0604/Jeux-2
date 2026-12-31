@@ -842,6 +842,7 @@ body.theme-dark .bulk-close{background:#39363f;border-color:#625363;color:#fff}
 @media(max-width:850px){.topbar{flex-wrap:wrap}.top-stats{flex-wrap:wrap;justify-content:flex-end}.player-profile{order:3;min-width:165px}}
 @media(max-width:560px){.topbar{padding:14px 14px 8px;align-items:flex-start}.top-stats{gap:6px}.top-stats .stat-pill{min-width:85px;padding:7px 9px}.player-profile{min-width:145px;max-width:170px}.profile-top>b{font-size:8px}.theme-toggle{font-size:10px}}
 
+.player-profile{display:block;text-align:left;color:inherit;font:inherit;cursor:pointer;min-width:190px;max-width:225px;padding:9px 12px;border:1px solid #55466c;border-radius:13px;background:linear-gradient(135deg,#211b32eF,#171b2beF);box-shadow:0 6px 20px #0003}.player-profile:hover{border-color:#c49be9;transform:translateY(-1px)}.profile-edit-hint{display:block;text-align:right;font-size:8px;letter-spacing:.1em;color:#b9a2d4;margin-top:5px}.profile-label strong{max-width:95px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.profile-label small{max-width:115px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.profile-avatar img{width:100%;height:100%;object-fit:cover;border-radius:8px}.profile-modal-backdrop{display:none;position:fixed;inset:0;z-index:80;background:#050711eF;backdrop-filter:blur(10px);padding:18px;overflow:auto;align-items:center;justify-content:center}.profile-modal-backdrop.open{display:flex}.profile-modal{width:min(620px,100%);max-height:92vh;overflow:auto;padding:22px;border:1px solid #806b9d;border-radius:20px;background:radial-gradient(ellipse at 50% 0%,#35294b,#111522 68%);box-shadow:0 25px 90px #000b}.profile-modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.profile-modal-head h2{margin:0;font-size:20px}.profile-modal-head p{margin:5px 0 0;color:#aeb8ce;font-size:11px}.profile-modal-close{border:1px solid #59617b;border-radius:10px;background:#1a2132;color:#fff;width:36px;height:36px;font-size:21px}.profile-field-label{display:block;color:#e3d6f5;font-size:11px;font-weight:850;margin:15px 0 7px}.profile-name-input,.profile-anime-select{width:100%;padding:12px;border:1px solid #514565;border-radius:10px;background:#151b2a;color:#fff;font:inherit;outline:none}.profile-name-input:focus,.profile-anime-select:focus{border-color:#c49be9}.profile-avatar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;max-height:260px;overflow:auto;padding:3px;margin-top:8px}.profile-avatar-choice{min-width:0;padding:7px 4px;border:1px solid #3c465f;border-radius:10px;background:#171e30;color:#dce4f7;display:flex;flex-direction:column;align-items:center;gap:5px}.profile-avatar-choice.selected{border:2px solid #e8c66c;background:#332b39;box-shadow:0 0 13px #e8c66c44}.profile-avatar-choice img,.profile-avatar-fallback{width:48px;height:48px;border-radius:9px;object-fit:cover;background:#34334d}.profile-avatar-fallback{display:grid;place-items:center;font-size:22px;font-weight:900}.profile-avatar-choice span{font-size:9px;text-align:center;line-height:1.2}.profile-save-btn{width:100%;margin-top:18px;padding:13px;border:0;border-radius:11px;background:linear-gradient(100deg,#eacb75,#d99bc5);color:#211a2c;font-weight:950;letter-spacing:.04em}@media(max-width:560px){.profile-modal{padding:16px}.player-profile{min-width:145px;max-width:170px}.profile-label small{max-width:82px}}
 </style>
 </head>
 <body>
@@ -852,7 +853,7 @@ body.theme-dark .bulk-close{background:#39363f;border-color:#625363;color:#fff}
   <div class="top-stats">
     <div class="stat-pill"><span>Personnages débloqués</span><strong id="topProgress">0 / 251</strong></div>
     <div class="stat-pill"><span>Cartes possédées</span><strong id="topCards">0</strong></div>
-    <div class="player-profile" title="Ton niveau et ton expérience"><div class="profile-top"><span class="profile-avatar">✦</span><div class="profile-label"><strong>JOUEUR</strong><small id="profileLevel">NIVEAU 1</small></div><b id="profileXP">0 / 100 XP</b></div><div class="profile-xp-track"><i id="profileXPBar"></i></div></div>
+    <button class="player-profile" id="playerProfileButton" type="button" title="Modifier ton profil"><div class="profile-top"><span class="profile-avatar" id="profileAvatar">✦</span><div class="profile-label"><strong id="profileName">JOUEUR</strong><small id="profileTitle">Fan de Haikyuu!!</small><small id="profileLevel">NIVEAU 1</small></div><b id="profileXP">0 / 100 XP</b></div><div class="profile-xp-track"><i id="profileXPBar"></i></div><span class="profile-edit-hint">✎ MODIFIER LE PROFIL</span></button>
     <button class="theme-toggle" id="themeToggle" type="button" aria-label="Passer au mode sombre" aria-pressed="false">☾ Mode sombre</button>
   </div>
 </header>
@@ -936,7 +937,7 @@ body.theme-dark .bulk-close{background:#39363f;border-color:#625363;color:#fff}
 </div>
 <div class="bulk-modal-backdrop" id="bulkModal" role="dialog" aria-modal="true" aria-labelledby="bulkModalTitle"><div class="bulk-modal"><div class="bulk-modal-head"><div><h2 id="bulkModalTitle">Tes 10 boosters</h2><p id="bulkModalSubtitle">Un clic ouvre les 10 boosters. Révèle ensuite les cartes par rangée.</p></div><button class="bulk-close" id="bulkClose" aria-label="Fermer">×</button></div><div class="bulk-progress" id="bulkProgress">0 / 10 boosters ouverts</div><div class="bulk-pouch-grid" id="bulkPouchGrid"></div><button class="bulk-reveal-btn" id="bulkRevealAll">RÉVÉLER LES 10 PREMIÈRES CARTES</button><div class="bulk-results" id="bulkResults" hidden></div></div></div>
 <div class="card-preview-backdrop" id="cardPreview" role="dialog" aria-modal="true" aria-label="Aperçu de la carte"><div class="card-preview-panel"><button class="card-preview-close" id="cardPreviewClose" aria-label="Fermer">×</button><div id="cardPreviewContent"></div><p class="card-preview-hint">Clique en dehors de la carte ou sur × pour fermer</p></div></div>
-<div class="toast" id="toast"></div>
+<div class="profile-modal-backdrop" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle"><div class="profile-modal"><div class="profile-modal-head"><div><h2 id="profileModalTitle">Personnaliser mon profil</h2><p>Choisis ton pseudo, ton personnage et ton animé préféré.</p></div><button class="profile-modal-close" id="profileModalClose" type="button" aria-label="Fermer">×</button></div><label class="profile-field-label" for="profileNameInput">Ton pseudo</label><input id="profileNameInput" class="profile-name-input" type="text" maxlength="20" placeholder="Entre ton pseudo"><label class="profile-field-label" for="profileAnimeSelect">Ton titre de joueur</label><select id="profileAnimeSelect" class="profile-anime-select"></select><div class="profile-field-label">Choisis ton icône (personnages légendaires et ultra légendaires)</div><div class="profile-avatar-grid" id="profileAvatarChoices"></div><button class="profile-save-btn" id="profileSaveButton" type="button">ENREGISTRER MON PROFIL</button></div></div><div class="toast" id="toast"></div>
 
 <script>
 (function(){
@@ -1226,10 +1227,10 @@ function loadState(){
       let ready=Math.min(10-special,Math.max(0,Number(p.readyPacks)||0));
       if(!p.starterClaimed && ready===0 && special===0)ready=1;
       special=Math.min(special,10-ready);
-      return {counts:p.counts||{},newIds:p.newIds||[],readyPacks:ready,starterClaimed:true,nextPackAt:(ready+special)>=10?0:(p.nextPackAt||Date.now()+PERIOD),specialPacks:special,pendingSpecialPacks:Math.max(0,Number(p.pendingSpecialPacks)||0),rewards:p.rewards||[],history:p.history||[],xp:Math.max(0,Number(p.xp)||0),variants:p.variants||{},achievements:p.achievements||[],daily:p.daily||{},eventClaimDate:p.eventClaimDate||"",stats:p.stats||{regular:0,ultra:0,event:0,bulk:0,total:0}};
+      return {counts:p.counts||{},newIds:p.newIds||[],readyPacks:ready,starterClaimed:true,nextPackAt:(ready+special)>=10?0:(p.nextPackAt||Date.now()+PERIOD),specialPacks:special,pendingSpecialPacks:Math.max(0,Number(p.pendingSpecialPacks)||0),rewards:p.rewards||[],history:p.history||[],xp:Math.max(0,Number(p.xp)||0),variants:p.variants||{},achievements:p.achievements||[],daily:p.daily||{},eventClaimDate:p.eventClaimDate||"",stats:p.stats||{regular:0,ultra:0,event:0,bulk:0,total:0},profile:Object.assign({name:"Joueur",anime:"haikyuu",avatar:""},p.profile||{})};
     }
   }catch(e){}
-  return {counts:{},newIds:[],readyPacks:1,starterClaimed:true,nextPackAt:Date.now()+PERIOD,specialPacks:0,pendingSpecialPacks:0,rewards:[],history:[],xp:0,variants:{},achievements:[],daily:{},eventClaimDate:"",stats:{regular:0,ultra:0,event:0,bulk:0,total:0}};
+  return {counts:{},newIds:[],readyPacks:1,starterClaimed:true,nextPackAt:Date.now()+PERIOD,specialPacks:0,pendingSpecialPacks:0,rewards:[],history:[],xp:0,variants:{},achievements:[],daily:{},eventClaimDate:"",stats:{regular:0,ultra:0,event:0,bulk:0,total:0},profile:{name:"Joueur",anime:"haikyuu",avatar:""}};
 }
 let state=loadState();
 let activeSeries="all";
@@ -1879,7 +1880,45 @@ function openSpecial(){
     showToast("Une erreur a empêché l'ouverture du booster ultra.");
   }
 }
-function renderAll(){updateStats();renderBinder();renderHistory();syncTimer();renderProgress();}
+function profileAvatarCards(){return ALL.filter(card=>card.rarity>=3);}
+function renderPlayerProfile(){
+ const profile=state.profile||{name:"Joueur",anime:"haikyuu",avatar:""};
+ const xp=levelXP(),chosen=ALL.find(card=>card.id===profile.avatar&&card.rarity>=3)||profileAvatarCards()[0];
+ const avatar=document.getElementById("profileAvatar");
+ if(avatar){avatar.textContent="";if(chosen&&chosen.image){const img=document.createElement("img");img.src=chosen.image;img.alt=chosen.name;avatar.appendChild(img);}else avatar.textContent=chosen?chosen.name.charAt(0):"✦";}
+ document.getElementById("profileName").textContent=profile.name||"Joueur";
+ const anime=SERIES.find(s=>s.id===profile.anime)||SERIES[0];
+ document.getElementById("profileTitle").textContent="Fan de "+anime.name;
+ document.getElementById("profileLevel").textContent="NIVEAU "+xp.level;
+ document.getElementById("profileXP").textContent=xp.current+" / "+xp.needed+" XP";
+ document.getElementById("profileXPBar").style.width=Math.max(0,Math.min(100,xp.current/xp.needed*100))+"%";
+}
+function openProfileEditor(){
+ const profile=state.profile||{name:"Joueur",anime:"haikyuu",avatar:""};
+ const select=document.getElementById("profileAnimeSelect");
+ select.innerHTML=SERIES.map(s=>'<option value="'+s.id+'">'+s.name+'</option>').join("");
+ select.value=SERIES.some(s=>s.id===profile.anime)?profile.anime:SERIES[0].id;
+ document.getElementById("profileNameInput").value=profile.name||"Joueur";
+ const grid=document.getElementById("profileAvatarChoices");grid.innerHTML="";
+ profileAvatarCards().forEach(card=>{
+  const button=document.createElement("button");button.type="button";button.className="profile-avatar-choice"+(card.id===profile.avatar?" selected":"");button.dataset.avatar=card.id;button.title=card.name;
+  if(card.image){const img=document.createElement("img");img.src=card.image;img.alt=card.name;button.appendChild(img);}else{const fallback=document.createElement("div");fallback.className="profile-avatar-fallback";fallback.textContent=card.name.charAt(0);button.appendChild(fallback);}
+  const label=document.createElement("span");label.textContent=card.name;button.appendChild(label);
+  button.addEventListener("click",()=>{grid.querySelectorAll(".profile-avatar-choice").forEach(x=>x.classList.remove("selected"));button.classList.add("selected");});
+  grid.appendChild(button);
+ });
+ document.getElementById("profileModal").classList.add("open");document.body.style.overflow="hidden";
+}
+function closeProfileEditor(){document.getElementById("profileModal").classList.remove("open");document.body.style.overflow="";}
+function savePlayerProfile(){
+ const name=document.getElementById("profileNameInput").value.trim().slice(0,20);
+ if(!name){showToast("Choisis un pseudo avant d'enregistrer.");return;}
+ const selected=document.querySelector("#profileAvatarChoices .profile-avatar-choice.selected");
+ if(!selected){showToast("Choisis une icône pour ton profil.");return;}
+ state.profile={name:name,anime:document.getElementById("profileAnimeSelect").value,avatar:selected.dataset.avatar};
+ save();renderPlayerProfile();closeProfileEditor();showToast("Ton profil a été mis à jour !");
+}
+function renderAll(){updateStats();renderBinder();renderHistory();syncTimer();renderProgress();renderPlayerProfile();}
 function bindTabs(){
   document.querySelectorAll(".tab").forEach(function(btn){btn.addEventListener("click",function(){
     document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===btn));
@@ -2110,7 +2149,7 @@ async function loadPortraits(){
     localStorage.setItem("animePortraitCache_v1",JSON.stringify({savedAt:Date.now(),images:images}));
   }catch(e){}
   status.textContent=totalSuccesses+" / "+TOTAL+" portraits chargés"+(totalSuccesses<TOTAL?" • certains personnages ne sont pas trouvés dans les bases":" • prêt");
-  renderBinder();
+  renderBinder();renderPlayerProfile();
 }
 function openCardPreview(card){if(!card)return;const count=state.counts[card.id]||0;document.getElementById("cardPreviewContent").innerHTML=cardMarkup(card,{count:count,isNew:state.newIds.indexOf(card.id)>=0});document.getElementById("cardPreview").classList.add("open");document.body.style.overflow="hidden";}
 function closeCardPreview(){document.getElementById("cardPreview").classList.remove("open");document.body.style.overflow="";}
@@ -2173,6 +2212,11 @@ setInterval(function(){
   }
 },1000);
 bindTabs();
+document.getElementById("playerProfileButton").addEventListener("click",openProfileEditor);
+document.getElementById("profileModalClose").addEventListener("click",closeProfileEditor);
+document.getElementById("profileModal").addEventListener("click",function(e){if(e.target===this)closeProfileEditor();});
+document.getElementById("profileSaveButton").addEventListener("click",savePlayerProfile);
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeProfileEditor();});
 // Lance la récupération des portraits même si le rendu du classeur rencontre une erreur.
 loadPortraits().catch(function(error){
   console.error("Chargement des portraits impossible :",error);
