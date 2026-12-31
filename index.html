@@ -2051,27 +2051,17 @@ applyTheme(savedTheme);
 document.getElementById("themeToggle").addEventListener("click",function(){
   applyTheme(document.body.classList.contains("theme-dark")?"light":"dark");
 });
-bindTabs();
-renderAll();
-// Boucle de secours : même si une autre partie de la synchronisation rencontre une erreur,
- // le compte à rebours continue de s'afficher et se recalcule chaque seconde.
+// Démarre le minuteur AVANT le rendu initial : si une erreur survient
+// dans le classeur ou l'historique, la recharge des boosters continue quand même.
 setInterval(function(){
   try{
     syncTimer();
   }catch(error){
     console.error("Erreur de synchronisation des boosters :",error);
-    const timer=document.getElementById("timer");
-    if(timer){
-      const stock=Number(state.readyPacks||0)+Number(state.specialPacks||0);
-      const deadline=Number(state.nextPackAt);
-      if(stock>=10)timer.textContent="MAX";
-      else if(Number.isFinite(deadline)&&deadline>0){
-        const seconds=Math.max(0,Math.ceil((deadline-Date.now())/1000));
-        timer.textContent="00:"+String(seconds).padStart(2,"0");
-      }
-    }
   }
 },1000);
+bindTabs();
+renderAll();
 loadPortraits();
 })();
 </script>
