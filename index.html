@@ -1170,6 +1170,15 @@ function openTenRegular(){
     }
     if(packs.length!==10){showToast("Le stock doit contenir exactement 10 boosters.");return;}
     if(packs.some(pack=>pack.length!==10)){showToast("Un booster n'a pas pu être préparé correctement.");return;}
+    // Garantie pour une ouverture groupée : au moins une carte légendaire ou ultra légendaire.
+    if(!packs.some(pack=>pack.some(card=>card&&card.rarity>=3))){
+      const highRarityPool=eligibleCards().filter(card=>card.rarity>=3);
+      if(!highRarityPool.length){showToast("Impossible de garantir une carte légendaire : aucune carte légendaire ou ultra légendaire n'est actuellement disponible.");return;}
+      const guaranteedRank=rarityRoll(3,highRarityPool);
+      const guaranteedCard=pickCharacter(guaranteedRank,highRarityPool);
+      if(!guaranteedCard){showToast("La carte légendaire garantie n'a pas pu être préparée.");return;}
+      packs[0][9]=guaranteedCard;
+    }
     state.readyPacks=0;
     state.specialPacks=0;
     save();syncTimer();
