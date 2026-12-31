@@ -829,6 +829,19 @@ body.theme-dark .bulk-close{background:#39363f;border-color:#625363;color:#fff}
 .anime-card.variant-secret{background:linear-gradient(135deg,#17121e,#7540a0,#f0d7ff,#17121e);box-shadow:0 0 20px #c38bff99,0 8px 22px #0004}
 @media(max-width:700px){.progress-feature-grid,.stats-grid,.achievement-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.progress-feature>strong{font-size:21px}.mission-row{align-items:flex-start}.mission-claim{padding:8px}.event-btn{font-size:11px}}
 
+
+.player-profile{min-width:190px;max-width:225px;padding:9px 12px;border:1px solid #55466c;border-radius:13px;background:linear-gradient(135deg,#211b32eF,#171b2beF);box-shadow:0 6px 20px #0003}
+.profile-top{display:flex;align-items:center;gap:8px}
+.profile-avatar{width:29px;height:29px;display:grid;place-items:center;flex:none;border-radius:9px;background:linear-gradient(140deg,#a878d5,#e8a9c8);color:#fff;font-size:16px;box-shadow:0 0 13px #d39bdf44}
+.profile-label{display:flex;flex-direction:column;gap:2px;min-width:0}
+.profile-label strong{font-size:9px;letter-spacing:.13em;color:#e9d8fa}
+.profile-label small{font-size:10px;font-weight:850;color:#d9b8ff}
+.profile-top>b{margin-left:auto;font-size:9px;color:#c5cce0;white-space:nowrap}
+.profile-xp-track{height:6px;border-radius:99px;background:#3a344b;overflow:hidden;margin-top:8px}
+.profile-xp-track i{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#a36ee6,#f0a8d1);transition:width .35s}
+@media(max-width:850px){.topbar{flex-wrap:wrap}.top-stats{flex-wrap:wrap;justify-content:flex-end}.player-profile{order:3;min-width:165px}}
+@media(max-width:560px){.topbar{padding:14px 14px 8px;align-items:flex-start}.top-stats{gap:6px}.top-stats .stat-pill{min-width:85px;padding:7px 9px}.player-profile{min-width:145px;max-width:170px}.profile-top>b{font-size:8px}.theme-toggle{font-size:10px}}
+
 </style>
 </head>
 <body>
@@ -839,6 +852,7 @@ body.theme-dark .bulk-close{background:#39363f;border-color:#625363;color:#fff}
   <div class="top-stats">
     <div class="stat-pill"><span>Personnages débloqués</span><strong id="topProgress">0 / 251</strong></div>
     <div class="stat-pill"><span>Cartes possédées</span><strong id="topCards">0</strong></div>
+    <div class="player-profile" title="Ton niveau et ton expérience"><div class="profile-top"><span class="profile-avatar">✦</span><div class="profile-label"><strong>JOUEUR</strong><small id="profileLevel">NIVEAU 1</small></div><b id="profileXP">0 / 100 XP</b></div><div class="profile-xp-track"><i id="profileXPBar"></i></div></div>
     <button class="theme-toggle" id="themeToggle" type="button" aria-label="Passer au mode sombre" aria-pressed="false">☾ Mode sombre</button>
   </div>
 </header>
@@ -1244,6 +1258,9 @@ function checkAchievements(){state.achievements=state.achievements||[];let chang
 function renderProgress(){
  ensureDaily();checkAchievements();const xp=levelXP(),missions=DAILY_MISSIONS,ach=unlockedAchievements(),complete=completedIds().length,variants=Object.values(state.variants||{}).reduce((n,a)=>n+a.length,0),claimed=state.eventClaimDate===todayKey();
  const eventButton=document.getElementById("openEvent");eventButton.disabled=claimed;eventButton.textContent=claimed?"✓ BOOSTER DU JOUR RÉCUPÉRÉ":"🌸 RÉCUPÉRER LE BOOSTER ÉVÉNEMENTIEL";
+ document.getElementById("profileLevel").textContent="NIVEAU "+xp.level;
+ document.getElementById("profileXP").textContent=xp.current+" / "+xp.needed+" XP";
+ document.getElementById("profileXPBar").style.width=Math.max(0,Math.min(100,xp.current/xp.needed*100))+"%";
  document.getElementById("progressContent").innerHTML=
  '<div class="progress-feature-grid"><div class="progress-feature"><span>NIVEAU</span><strong>✦ '+xp.level+'</strong><div class="progress"><i style="width:'+(xp.current/xp.needed*100)+'%"></i></div><small>'+xp.current+' / '+xp.needed+' XP • '+state.xp+' XP au total</small></div><div class="progress-feature"><span>COLLECTION</span><strong>'+countOwned()+' / '+TOTAL+'</strong><small>'+complete+' animé(s) complété(s) • '+variants+' variantes spéciales</small></div><div class="progress-feature"><span>BOOSTERS OUVERTS</span><strong>'+state.history.length+'</strong><small>'+totalCards()+' cartes obtenues</small></div></div>'+
  '<div class="progress-panel"><h3>🌸 Missions quotidiennes</h3><p class="progress-muted">Les missions se renouvellent chaque jour. Réclame les XP une fois l’objectif atteint.</p>'+
