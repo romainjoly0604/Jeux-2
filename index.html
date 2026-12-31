@@ -1837,15 +1837,24 @@ async function getPortraitCatalog(series){
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 let tenraiQueue=Promise.resolve();
 let tenraiLastRequest=0;
+async function fetchWithTimeout(url,options,timeoutMs){
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),timeoutMs||10000);
+  try{
+    return await fetch(url,Object.assign({},options||{},{signal:controller.signal}));
+  }finally{
+    clearTimeout(timeout);
+  }
+}
 function tenraiFetch(url,options){
   const task=tenraiQueue.then(async()=>{
     await wait(Math.max(0,380-(Date.now()-tenraiLastRequest)));
-    let response=await fetch(url,options);
+    let response=await fetchWithTimeout(url,options,10000);
     tenraiLastRequest=Date.now();
     if(response.status===429){
       const retry=Number(response.headers.get("Retry-After"))||2;
       await wait(Math.max(2000,retry*1000));
-      response=await fetch(url,options);
+      response=await fetchWithTimeout(url,options,10000);
       tenraiLastRequest=Date.now();
     }
     return response;
@@ -1948,21 +1957,29 @@ async function loadPortraits(){
   // Premier passage : personnages rattachés directement à chaque anime.
   for(let i=0;i<SERIES.length;i++){
     const series=SERIES[i];
+    let list=[];
     try{
       const response=await tenraiFetch("https://api.tenrai.org/v1/anime/"+series.mal+"/characters",{headers:{"Accept":"application/json"}});
-      if(response.ok){
-        const json=await response.json(),list=json.data||[];
-        series.characters.forEach(row=>{
-          const card=ALL.find(x=>x.id===series.id+"-"+row[0]);if(!card)return;
-          const match=findApiCharacter(list,card);
-          if(match&&match.images){
-            card.image=(match.images.jpg&&match.images.jpg.image_url)||(match.images.webp&&match.images.webp.image_url)||(match.images.jpg&&match.images.jpg.small_image_url)||(match.images.webp&&match.images.webp.small_image_url)||"";
-            card.malId=match.mal_id||card.malId||null;card.malUrl=match.url||"";
-          }
-        });
-      }
-    }catch(e){}
-    status.textContent="Portraits chargés : "+ALL.filter(c=>c.image).length+" / "+TOTAL;
+      if(response.ok){const json=await response.json();list=json.data||[];}
+    }catch(e){
+      // Si Tenrai ne répond pas, Jikan sert de source de secours pour cet anime.
+      try{
+        const response=await fetchWithTimeout("https://api.jikan.moe/v4/anime/"+series.mal+"/characters",{headers:{"Accept":"application/json"}},10000);
+        if(response.ok){const json=await response.json();list=json.data||[];}
+      }catch(fallbackError){}
+    }
+    if(list.length){
+      series.characters.forEach(row=>{
+        const card=ALL.find(x=>x.id===series.id+"-"+row[0]);if(!card)return;
+        const match=findApiCharacter(list,card);
+        if(match&&match.images){
+          card.image=(match.images.jpg&&match.images.jpg.image_url)||(match.images.webp&&match.images.webp.image_url)||(match.images.jpg&&match.images.jpg.small_image_url)||(match.images.webp&&match.images.webp.small_image_url)||"";
+          card.malId=match.mal_id||card.malId||null;card.malUrl=match.url||"";
+        }
+      });
+    }
+    status.textContent="Portraits chargés : "+ALL.filter(c=>c.image).length+" / "+TOTAL+" • "+series.name;
+    renderBinder();
     await wait(250);
   }
   // Deuxième passage : catalogue paginé par anime.
@@ -2061,8 +2078,13 @@ setInterval(function(){
   }
 },1000);
 bindTabs();
-renderAll();
-loadPortraits();
+// Lance la récupération des portraits même si le rendu du classeur rencontre une erreur.
+loadPortraits().catch(function(error){
+  console.error("Chargement des portraits impossible :",error);
+  const status=document.getElementById("apiStatus");
+  if(status)status.textContent="Impossible de charger les portraits pour le moment. Actualise la page pour réessayer.";
+});
+try{renderAll();}catch(error){console.error("Erreur d'affichage du classeur :",error);}
 })();
 </script>
 </body>
