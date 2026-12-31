@@ -1219,6 +1219,14 @@ function fillPendingSpecials(){
 function syncTimer(){
   const now=Date.now();
   let changed=fillPendingSpecials();
+  // Répare une échéance absente ou invalide afin que la recharge ne reste jamais bloquée.
+  const nextAt=Number(state.nextPackAt);
+  if(totalBoosterStock()<10 && (!Number.isFinite(nextAt) || nextAt<=0)){
+    state.nextPackAt=now+PERIOD;
+    changed=true;
+  }else if(Number.isFinite(nextAt) && nextAt>0){
+    state.nextPackAt=nextAt;
+  }
   if(totalBoosterStock()>=10){
     if(state.nextPackAt!==0){state.nextPackAt=0;changed=true;}
     const capped=Math.min(10-state.specialPacks,state.readyPacks);
@@ -1237,7 +1245,7 @@ function syncTimer(){
   }
   if(changed)save();
   const full=totalBoosterStock()>=10;
-  const remaining=full?0:Math.max(0,state.nextPackAt-now);
+  const remaining=full?0:Math.max(0,(Number.isFinite(Number(state.nextPackAt))?Number(state.nextPackAt):now+PERIOD)-now);
   const sec=Math.ceil(remaining/1000);
   document.getElementById("timer").textContent=full?"MAX":"00:"+String(sec).padStart(2,"0");
   document.getElementById("readyLabel").textContent=totalBoosterStock()+"/10 boosters";
