@@ -1316,6 +1316,7 @@ function finalizeCurrentPack(){
       else state.pendingSpecialPacks=(state.pendingSpecialPacks||0)+1;
     }
   });
+  ensureDaily();state.daily.boosters++;state.daily.completed+=newCompletions.length;addXP(packType==="event"?65:packType==="ultra"?45:25);
   const now=new Date();
   const newCount=currentPack.filter(x=>x.isNew).length;
   const ultraCount=currentPack.filter(x=>x.card&&x.card.rarity===4).length;
@@ -1346,14 +1347,16 @@ function cardMarkup(c,opts){
   const isNew=opts.isNew!==undefined?opts.isNew:state.newIds.indexOf(c.id)>=0;
   const locked=!!opts.locked;
   const rarity=RARITIES[c.rarity];
-  let badge="";
+  const variants=(state.variants&&state.variants[c.id])||[];
+  const variant=variants.slice().sort((a,b)=>(VARIANT_ORDER[b]||0)-(VARIANT_ORDER[a]||0))[0]||"";
+  let badge=variant?'<span class="variant-badge '+variant+'">'+({holo:"✧ HOLO",gold:"★ DORÉE",secret:"✦ SECRÈTE"}[variant])+'</span>':"";
   if(locked){badge="";}
   else if(opts.isNew && count>1){badge='<span class="card-badge new" style="left:7px;right:auto">NEW</span><span class="card-badge count">x'+count+'</span>';}
   else if(opts.isNew){badge='<span class="card-badge new">NEW</span>';}
   else if(count>1){badge='<span class="card-badge count">x'+count+'</span>';}
   let picture=c.image?'<img class="card-photo" src="'+escapeAttr(c.image)+'" alt="'+escapeAttr(c.name)+'" data-character-id="'+escapeAttr(c.id)+'" loading="lazy" referrerpolicy="no-referrer" onerror="window.retryPortrait(this)">':'<div class="card-photo-placeholder"><strong>'+escapeHtml(c.name.split(" ").map(x=>x[0]).slice(0,2).join(""))+'</strong><span>PORTRAIT</span></div>';
   if(locked){return '<div class="anime-card card-locked"><div class="card-inner"><div class="lock-symbol">✦</div><div class="locked-name">Personnage verrouillé</div><div class="locked-meta">'+rarity.name.toUpperCase()+'</div></div></div>';}
-  return '<div class="anime-card r-'+rarity.key+'" data-card-id="'+escapeAttr(c.id)+'" role="button" tabindex="0" aria-label="Agrandir '+escapeAttr(c.name)+'">'+badge+'<div class="card-inner"><div class="card-name">'+escapeHtml(c.name)+'</div>'+picture+'<div class="card-footer"><div class="card-rarity">'+rarity.name+'</div><div class="card-universe">'+escapeHtml(SERIES.find(s=>s.id===c.series).name)+'</div></div></div></div>';
+  return '<div class="anime-card r-'+rarity.key+(variant?" variant-"+variant:"")+'" data-card-id="'+escapeAttr(c.id)+'" role="button" tabindex="0" aria-label="Agrandir '+escapeAttr(c.name)+'">'+badge+'<div class="card-inner"><div class="card-name">'+escapeHtml(c.name)+'</div>'+picture+'<div class="card-footer"><div class="card-rarity">'+rarity.name+'</div><div class="card-universe">'+escapeHtml(SERIES.find(s=>s.id===c.series).name)+'</div></div></div></div>';
 }
 function escapeHtml(t){return String(t).replace(/[&<>"']/g,function(m){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m];});}
 function escapeAttr(t){return escapeHtml(t);}
@@ -1398,7 +1401,7 @@ function renderHistory(){
   const root=document.getElementById("historyList");
   if(!state.history.length){root.innerHTML='<div class="empty-history">Tu n\'as pas encore ouvert de booster.</div>';return;}
   root.innerHTML=state.history.map(function(h){
-    const type=h.type==="ultra"?"Booster ultra légendaire":(h.type==="bulk"?"Ouverture de 10 boosters (100 cartes)":"Booster classique");
+    const type=h.type==="ultra"?"Booster ultra légendaire":h.type==="event"?"Booster événementiel":(h.type==="bulk"?"Ouverture de 10 boosters (100 cartes)":"Booster classique");
     return '<div class="history-item"><div><strong>'+type+'</strong><br><small>'+h.at+'</small></div><div style="text-align:right"><strong>'+h.newCount+' nouvelle'+(h.newCount>1?"s":"")+' carte'+(h.newCount>1?"s":"")+'</strong><br><small>'+h.ultraCount+' ultra légendaire'+(h.ultraCount>1?"s":"")+'</small></div></div>';
   }).join("");
 }
@@ -1508,6 +1511,7 @@ function revealCardAt(index,silent){
     x.count=previous+1;
     state.counts[card.id]=x.count;
     if(x.isNew && state.newIds.indexOf(card.id)<0)state.newIds.push(card.id);
+    recordCard(card,x.isNew);
   }else{
     x.isNew=false;
     x.count=0;
@@ -1571,7 +1575,7 @@ function openReveal(cards,type){
   packLastRarity=0;
   packCompletionText="";
   const modal=document.getElementById("packModal");
-  document.getElementById("modalTitle").textContent=type==="ultra"?"Booster ultra légendaire !":"Booster ouvert !";
+  document.getElementById("modalTitle").textContent=type==="ultra"?"Booster ultra légendaire !":type==="event"?"Booster événementiel 🌸":"Booster ouvert !";
   document.getElementById("revealGrid").innerHTML=currentPack.map(function(x,i){
     return '<div class="reveal-slot" data-slot-index="'+i+'"><div class="reveal-back"><span class="pack-back-glyph">✦</span><strong>ANIME CARDS</strong><small>CARTE MYSTÈRE</small><span class="pack-back-number">'+String(i+1).padStart(2,"0")+'</span></div></div>';
   }).join("");
@@ -1722,12 +1726,15 @@ function finalizeBulkCards(){
       state.counts[card.id]=count;
       if(isNew){newCount++;if(state.newIds.indexOf(card.id)<0)state.newIds.push(card.id);}
       if(card.rarity===4)ultraCount++;
+      recordCard(card,isNew);
       total++;
       displayCards.push({card:card,count:count,isNew:isNew});
     });
   });
+  ensureDaily();state.daily.boosters+=10;addXP(250);
   const after=completedIds();
   const newCompletions=after.filter(id=>bulkBeforeCompleted.indexOf(id)<0&&state.rewards.indexOf(id)<0);
+  state.daily.completed+=newCompletions.length;
   newCompletions.forEach(function(id){
     state.rewards.push(id);
     if(SERIES.some(s=>after.indexOf(s.id)<0)){
@@ -2035,6 +2042,15 @@ document.getElementById("cardPreview").addEventListener("click",function(e){if(e
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&document.getElementById("cardPreview").classList.contains("open"))closeCardPreview();});
 document.getElementById("openRegular").addEventListener("click",openRegular);
 document.getElementById("openSpecial").addEventListener("click",openSpecial);
+document.getElementById("openEvent").addEventListener("click",function(){
+  ensureDaily();
+  if(state.eventClaimDate===todayKey()){showToast("Tu as déjà récupéré le booster événementiel du jour.");return;}
+  const pool=eligibleCards();if(!pool.length){showToast("Ta collection est complète !");return;}
+  const cards=[];
+  for(let i=0;i<10;i++){const rank=rarityRoll(2,pool);const card=pickCharacter(rank,pool);if(card)cards.push(card);}
+  if(cards.length!==10){showToast("Impossible de préparer le booster événementiel.");return;}
+  state.eventClaimDate=todayKey();save();openReveal(cards,"event");renderProgress();
+});
 document.getElementById("modalX").addEventListener("click",closeReveal);
 document.getElementById("modalDone").addEventListener("click",closeReveal);
 document.getElementById("packModal").addEventListener("click",function(e){if(e.target===this)closeReveal();});
